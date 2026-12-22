@@ -192,15 +192,18 @@ export default function MemberAttendance({
         </div>
 
         <div
-          className="relative my-0.5 mr-0.5 min-h-[10.5rem] overflow-hidden rounded-[20px] bg-[#0e1116] pointer-events-none"
+          className="relative min-h-[10.5rem] overflow-hidden pointer-events-none"
           style={{
             gridArea: "media",
+            margin: "-1.05rem -0.85rem -0.95rem -0.6rem",
+            WebkitMaskImage: "linear-gradient(90deg, transparent 0%, #000 24%)",
+            maskImage: "linear-gradient(90deg, transparent 0%, #000 24%)",
           }}
         >
           <img
-            src="/workouts/covers/leg.jpg"
+            src="/member/photos/attendance-hero.jpg"
             alt=""
-            className="h-full w-full object-contain object-center"
+            className="absolute inset-0 h-full w-full object-cover object-[70%_20%]"
           />
         </div>
       </header>

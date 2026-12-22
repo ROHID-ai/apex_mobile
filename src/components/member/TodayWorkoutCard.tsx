@@ -75,7 +75,7 @@ export default function TodayWorkoutCard({
           animate={{ opacity: 1, scale: 1, x: 0 }}
           exit={reduceMotion ? undefined : { opacity: 0, scale: 0.96, x: -10 }}
           transition={{ duration: 0.34, ease: cardEase }}
-          className="pointer-events-none absolute top-0 right-0 bottom-0 w-[56%]"
+          className="pointer-events-none absolute top-0 right-0 bottom-0 w-[62%]"
           style={{
             WebkitMaskImage: "linear-gradient(90deg, transparent 0%, #000 34%, #000 100%)",
             maskImage: "linear-gradient(90deg, transparent 0%, #000 34%, #000 100%)",
@@ -89,7 +89,7 @@ export default function TodayWorkoutCard({
             src={heroArtSrc}
             alt=""
             className={cn(
-              "h-full w-full object-contain object-center",
+              "h-full w-full object-contain object-[70%_center]",
               exerciseMeta.flipX && safeIdx !== 0 && "-scale-x-100"
             )}
           />
@@ -101,7 +101,7 @@ export default function TodayWorkoutCard({
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "linear-gradient(95deg, rgba(14,17,22,0.96) 0%, rgba(14,17,22,0.88) 44%, rgba(14,17,22,0.28) 100%)",
+            "linear-gradient(95deg, rgba(14,17,22,0.95) 0%, rgba(14,17,22,0.78) 34%, rgba(14,17,22,0) 58%), linear-gradient(0deg, rgba(14,17,22,0.55) 0%, transparent 28%)",
         }}
       />
 
@@ -190,7 +190,7 @@ export default function TodayWorkoutCard({
         </AnimatePresence>
 
         {/* Interactive Exercise Selector Chips */}
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex max-w-[64%] flex-wrap items-center gap-1.5">
           {workout.exercises.slice(0, 3).map((ex, idx) => {
             const selected = idx === safeIdx;
             return (

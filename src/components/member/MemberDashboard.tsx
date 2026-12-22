@@ -263,22 +263,22 @@ export default function MemberDashboard({
           initial={reduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.22, duration: 0.4, ease: appleEase }}
-          className="md-card md-consistent relative overflow-hidden bg-white text-left dark:bg-[#0e1116]"
+          className="md-card md-consistent relative overflow-hidden bg-[#b6f23a] text-left dark:bg-[#b6f23a]"
           onClick={() => onNavigate("my-workout")}
         >
-          <div className="pointer-events-none absolute top-2 right-2 bottom-2 flex w-[45%] items-center justify-center overflow-hidden rounded-[18px] bg-[#0e1116] dark:top-0 dark:right-0 dark:bottom-0 dark:w-[54%] dark:rounded-none">
-            <img
-              src="/workouts/covers/biceps.jpg"
-              alt=""
-              className="h-full w-full object-contain object-center"
-            />
-          </div>
-          <div className="md-consistent-body">
-            <p className="m-0 text-lg font-extrabold tracking-tight text-[#111317] dark:text-white">Stay Consistent</p>
-            <p className="m-0 text-xs font-semibold text-[#3f6212] dark:text-[rgb(var(--apex-primary))]">
+          <img
+            src="/member/photos/consistent.jpg"
+            alt=""
+            draggable={false}
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[78%_30%]"
+          />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06),inset_0_-40px_50px_-40px_rgba(0,0,0,0.35)]" />
+          <div className="md-consistent-body !bg-transparent">
+            <p className="m-0 text-[21px] leading-tight font-black tracking-[-0.03em] text-[#0b0d10]">Stay Consistent</p>
+            <p className="m-0 text-xs font-bold text-[#1f3305]">
               Explore your training split.
             </p>
-            <span className="mt-2 inline-grid h-8 w-8 place-items-center rounded-full bg-[#111317] text-[rgb(var(--apex-primary))] shadow-xs dark:bg-[rgb(var(--apex-primary))] dark:text-[#111317]">
+            <span className="mt-2 inline-grid h-9 w-9 place-items-center rounded-full bg-[#0b0d10] text-[rgb(var(--apex-primary))] shadow-[0_8px_18px_-6px_rgba(0,0,0,0.55)]">
               <ArrowUpRight className="h-4 w-4" strokeWidth={2.5} />
             </span>
           </div>
@@ -359,6 +359,20 @@ export default function MemberDashboard({
           </div>
         </div>
 
+        {/* Streak banner */}
+        <div className="relative isolate h-[132px] overflow-hidden rounded-[24px] bg-[#05070a] shadow-[0_12px_28px_-16px_rgba(16,24,40,0.5)] ring-1 ring-black/5 dark:ring-white/[0.08]">
+          <img src="/member/photos/streak.jpg" alt="" draggable={false} className="absolute inset-0 -z-10 h-full w-full object-cover object-[72%_35%]" />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-black/70 via-black/20 to-transparent" />
+          <div className="flex h-full flex-col justify-end gap-0.5 p-4">
+            <span className="text-[10px] font-extrabold tracking-[0.14em] text-[rgb(var(--apex-primary))] uppercase">Current streak</span>
+            <p className="m-0 text-[30px] leading-none font-black tracking-[-0.04em] text-white tabular-nums">
+              {streakDays}
+              <span className="ml-1 text-[15px] font-bold text-white/75">{streakDays === 1 ? "day" : "days"}</span>
+            </p>
+            <span className="text-[11px] font-semibold text-white/65">Keep showing up — don&apos;t break the chain.</span>
+          </div>
+        </div>
+
         {/* This week */}
         <div className="rounded-[24px] bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_12px_28px_-16px_rgba(16,24,40,0.16)] dark:bg-[#14171c] dark:shadow-none dark:ring-1 dark:ring-white/[0.06]">
           <div className="mb-3.5 flex items-center justify-between">
@@ -390,6 +404,10 @@ export default function MemberDashboard({
 
         {/* Today's focus */}
         <div className="rounded-[24px] bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_12px_28px_-16px_rgba(16,24,40,0.16)] dark:bg-[#14171c] dark:shadow-none dark:ring-1 dark:ring-white/[0.06]">
+          <div className="relative -mx-4 -mt-4 mb-3 h-[84px] overflow-hidden rounded-t-[24px] bg-[#0b0d10]">
+            <img src="/member/photos/hero-athlete.jpg" alt="" draggable={false} className="h-full w-full object-cover object-[80%_30%]" />
+            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/45 to-transparent" />
+          </div>
           <div className="mb-1 flex items-center justify-between">
             <p className="m-0 text-[15px] font-extrabold tracking-tight">Today&apos;s focus</p>
             <span className="text-[12px] font-bold text-[var(--md-muted)] tabular-nums">

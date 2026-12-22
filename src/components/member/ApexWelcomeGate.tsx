@@ -38,7 +38,12 @@ interface ApexWelcomeGateProps {
 const smoothEase = [0.22, 1, 0.36, 1] as const;
 const SLIDE_MS = 6000;
 // Each slide is a real photo plus a pre-rendered comic ("toon") version of it that is wiped in and out.
-const BG_PHOTOS = [
+type BgPhoto = { src: string; toon?: string; position: string; pan: number[] };
+const BG_PHOTOS: BgPhoto[] = [
+  { src: "/member/photos/streak.jpg", position: "72% 20%", pan: [-8, 6] },
+  { src: "/member/photos/consistent.jpg", position: "78% 25%", pan: [6, -8] },
+  { src: "/member/photos/attendance-hero.jpg", position: "60% 18%", pan: [-6, 8] },
+  { src: "/member/photos/hero-athlete.jpg", position: "82% 25%", pan: [8, -6] },
   { src: "/member/bg/bodybuilder-studio.jpg", toon: "/member/bg/bodybuilder-studio-toon.jpg", position: "50% 30%", pan: [-10, 8] },
   { src: "/member/bg/bodybuilder-bw.jpg", toon: "/member/bg/bodybuilder-bw-toon.jpg", position: "50% 18%", pan: [8, -8] },
   { src: "/member/welcome-hero.jpg", toon: "/member/bg/welcome-hero-toon.jpg", position: "50% 0%", pan: [-6, 10] },
@@ -46,8 +51,8 @@ const BG_PHOTOS = [
 // Fades the photo into the page colour before the lower third, so the headline and button stay clean.
 const SLIDE_MASK = "linear-gradient(180deg, #000 0%, #000 62%, transparent 80%)";
 
-function HeroSlide({ photo, active, reduceMotion, toonOn }: { photo: (typeof BG_PHOTOS)[number]; active: boolean; reduceMotion: boolean; toonOn: boolean }) {
-  const toon = active && !reduceMotion && toonOn;
+function HeroSlide({ photo, active, reduceMotion, toonOn }: { photo: BgPhoto; active: boolean; reduceMotion: boolean; toonOn: boolean }) {
+  const toon = active && !reduceMotion && toonOn && !!photo.toon;
   const loop = { duration: SLIDE_MS / 1000, ease: "easeInOut" as const, times: [0, 0.3, 0.68, 0.95] };
   const img = "pointer-events-none absolute inset-0 h-full w-full object-cover";
   return (
@@ -71,7 +76,7 @@ function HeroSlide({ photo, active, reduceMotion, toonOn }: { photo: (typeof BG_
           animate={toon ? { clipPath: ["inset(0 100% 0 0)", "inset(0 0% 0 0)", "inset(0 0% 0 0)", "inset(0 100% 0 0)"] } : { clipPath: "inset(0 100% 0 0)" }}
           transition={toon ? loop : { duration: 0.3 }}
         >
-          <img src={photo.toon} alt="" className={img} style={{ objectPosition: photo.position }} />
+          <img src={photo.toon ?? photo.src} alt="" className={img} style={{ objectPosition: photo.position }} />
         </motion.div>
         {toon && (
           <motion.span

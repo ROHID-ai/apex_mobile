@@ -1,13 +1,14 @@
 "use client";
 
+import { MemberAvatarCoin, type MemberAvatarId } from "@/components/member/MemberAvatarCoin";
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
+  BadgeCheck,
   Clock,
   Crown,
   Flame,
   QrCode,
-  Sparkles,
   Timer,
   Trophy,
   Zap,
@@ -26,6 +27,8 @@ interface CartoonMemberBoardProps {
   activeSessionStart: number | null;
   nowTick: number;
   streakDays: number;
+  avatarId?: MemberAvatarId;
+  customPhotoUrl?: string | null;
   onOpenScanner: () => void;
 }
 
@@ -38,7 +41,11 @@ const HERO_DESIGNS: Record<
     label: string;
     primaryHex: string;
     secondaryHex: string;
+    ctaGradient: string;
+    ctaTextHex: string;
+    pillTextHex: string;
     cardBg: string;
+    ringGradient: string;
     filterCss: string;
   }
 > = {
@@ -46,22 +53,34 @@ const HERO_DESIGNS: Record<
     label: "Volt",
     primaryHex: "#a3e635",
     secondaryHex: "#22c55e",
-    cardBg: "from-[#141a14] via-[#0d1116] to-[#121c13]",
-    filterCss: "drop-shadow(0 0 18px rgba(163, 230, 53, 0.28))",
+    ctaGradient: "linear-gradient(135deg, #bef264 0%, #84cc16 52%, #22c55e 100%)",
+    ctaTextHex: "#0b0f14",
+    pillTextHex: "#0b0f14",
+    cardBg: "from-[#121914] via-[#0c1015] to-[#0f1711]",
+    ringGradient: "conic-gradient(from 140deg, #bef264, #22c55e, #059669, #d9f99d, #bef264)",
+    filterCss: "drop-shadow(0 10px 24px rgba(163, 230, 53, 0.22))",
   },
   cyber: {
     label: "Cyber",
     primaryHex: "#38bdf8",
     secondaryHex: "#2563eb",
-    cardBg: "from-[#11192a] via-[#0c101b] to-[#101827]",
-    filterCss: "drop-shadow(0 0 18px rgba(56, 189, 248, 0.32))",
+    ctaGradient: "linear-gradient(135deg, #38bdf8 0%, #2563eb 55%, #4f46e5 100%)",
+    ctaTextHex: "#ffffff",
+    pillTextHex: "#08121f",
+    cardBg: "from-[#0f1726] via-[#0b0f18] to-[#0f1628]",
+    ringGradient: "conic-gradient(from 140deg, #67e8f9, #38bdf8, #3b82f6, #818cf8, #67e8f9)",
+    filterCss: "drop-shadow(0 10px 24px rgba(56, 189, 248, 0.26))",
   },
   gold: {
     label: "Gold",
     primaryHex: "#facc15",
     secondaryHex: "#f97316",
-    cardBg: "from-[#1f1a10] via-[#101218] to-[#1c160d]",
-    filterCss: "drop-shadow(0 0 18px rgba(250, 204, 21, 0.32))",
+    ctaGradient: "linear-gradient(135deg, #fde047 0%, #f59e0b 55%, #ea580c 100%)",
+    ctaTextHex: "#110d05",
+    pillTextHex: "#110d05",
+    cardBg: "from-[#1b160d] via-[#0e1015] to-[#19130c]",
+    ringGradient: "conic-gradient(from 140deg, #fef08a, #facc15, #f97316, #fb7185, #fef08a)",
+    filterCss: "drop-shadow(0 10px 24px rgba(250, 204, 21, 0.24))",
   },
 };
 
@@ -84,6 +103,33 @@ function formatHoursMins(totalMinutes: number) {
   if (h && m) return `${h}h ${m}m`;
   if (h) return `${h}h`;
   return `${m}m`;
+}
+
+/** The signed-in member's own avatar, framed to match the podium / list portraits. */
+const initialsOf = (n: string) => n.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+
+function YouPortrait({
+  avatarId,
+  customPhotoUrl,
+  initials,
+  accentHex,
+  size,
+}: {
+  avatarId?: MemberAvatarId;
+  customPhotoUrl?: string | null;
+  initials: string;
+  accentHex: string;
+  size: "sm" | "md" | "lg";
+}) {
+  const dim = size === "lg" ? "h-16 w-16" : size === "md" ? "h-12 w-12" : "h-10 w-10";
+  return (
+    <span
+      className={`relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full ${dim}`}
+      style={{ boxShadow: `0 0 0 2px ${accentHex}, 0 6px 14px -4px ${accentHex}88` }}
+    >
+      <MemberAvatarCoin avatarId={avatarId} customPhotoUrl={customPhotoUrl} initials={initials} animated={false} className="!h-full !w-full" />
+    </span>
+  );
 }
 
 /** Richly shaded Pixar/Duolingo-style cartoon portrait for podium & scoreboard */
@@ -274,203 +320,20 @@ function CartoonPortrait({
   );
 }
 
-/** Animated Athlete Illustration Stage using board-athlete.png with 3 switchable FX designs */
-function CartoonAthleteHero({
-  isCheckedIn,
-  designId,
-  onCycleDesign,
-}: {
-  isCheckedIn: boolean;
-  designId: HeroDesignId;
-  onCycleDesign: () => void;
-}) {
-  const reduceMotion = useReducedMotion();
-  const design = HERO_DESIGNS[designId];
-
-  return (
-    <div
-      role="button"
-      tabIndex={0}
-      onClick={onCycleDesign}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onCycleDesign();
-        }
-      }}
-      aria-label={`Switch athlete visual design (current: ${design.label})`}
-      className="relative flex h-[172px] w-[144px] shrink-0 cursor-pointer items-end justify-center select-none"
-    >
-      {/* Dynamic Radial Spotlight Aura */}
-      <motion.div
-        key={`aura-${designId}`}
-        aria-hidden="true"
-        initial={reduceMotion ? false : { scale: 0.75, opacity: 0.2 }}
-        animate={
-          reduceMotion
-            ? { opacity: 0.55 }
-            : {
-                scale: isCheckedIn ? [0.95, 1.14, 0.95] : [0.96, 1.06, 0.96],
-                opacity: [0.45, 0.8, 0.45],
-              }
-        }
-        transition={{ duration: isCheckedIn ? 1.5 : 2.6, repeat: Infinity, ease: "easeInOut" }}
-        className="pointer-events-none absolute inset-x-2 bottom-4 h-32 rounded-full blur-2xl"
-        style={{
-          background: `radial-gradient(circle, ${design.primaryHex}88 0%, ${design.secondaryHex}33 52%, transparent 74%)`,
-        }}
-      />
-
-      {/* Rotating Dual HUD Energy Rings Behind Athlete */}
-      {!reduceMotion && (
-        <motion.svg
-          viewBox="0 0 144 144"
-          className="pointer-events-none absolute bottom-3 h-36 w-36 opacity-75"
-          aria-hidden="true"
-        >
-          <motion.circle
-            cx="72"
-            cy="72"
-            r="64"
-            fill="none"
-            stroke={design.primaryHex}
-            strokeOpacity="0.45"
-            strokeWidth="1.6"
-            strokeDasharray="28 18 8 18"
-            strokeLinecap="round"
-            animate={{ rotate: 360 }}
-            transition={{ duration: isCheckedIn ? 5.5 : 9, repeat: Infinity, ease: "linear" }}
-            style={{ originX: "72px", originY: "72px" }}
-          />
-          <motion.circle
-            cx="72"
-            cy="72"
-            r="52"
-            fill="none"
-            stroke={design.secondaryHex}
-            strokeOpacity="0.38"
-            strokeWidth="1.3"
-            strokeDasharray="18 46"
-            strokeLinecap="round"
-            animate={{ rotate: -360 }}
-            transition={{ duration: isCheckedIn ? 4.2 : 7, repeat: Infinity, ease: "linear" }}
-            style={{ originX: "72px", originY: "72px" }}
-          />
-        </motion.svg>
-      )}
-
-      {/* Design Mode Pill (Top Left) + Status Bubble (Top Right) */}
-      <motion.div
-        animate={reduceMotion ? undefined : { y: [0, -2.5, 0] }}
-        transition={{ duration: 2.1, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute top-0 right-0 z-20 inline-flex items-center gap-1 rounded-full border border-white/25 px-2.5 py-0.5 text-[9px] font-black tracking-wide uppercase shadow-md backdrop-blur-md"
-        style={{ backgroundColor: design.primaryHex, color: "#111317" }}
-      >
-        <Sparkles className="h-2.5 w-2.5" strokeWidth={2.6} />
-        {isCheckedIn ? "Beast Mode" : `${design.label} FX`}
-      </motion.div>
-
-      {/* Orbiting Floating Energy Sparks */}
-      {!reduceMotion && (
-        <>
-          <motion.span
-            aria-hidden="true"
-            animate={{ y: [0, -14, 0], opacity: [0.3, 1, 0.3], scale: [0.8, 1.25, 0.8] }}
-            transition={{ duration: isCheckedIn ? 1.2 : 2, repeat: Infinity }}
-            style={{ backgroundColor: design.primaryHex, boxShadow: `0 0 8px ${design.primaryHex}` }}
-            className="pointer-events-none absolute top-14 left-2 z-20 h-1.5 w-1.5 rounded-full"
-          />
-          <motion.span
-            aria-hidden="true"
-            animate={{ y: [0, -12, 0], opacity: [0.3, 1, 0.3], scale: [0.8, 1.2, 0.8] }}
-            transition={{ duration: isCheckedIn ? 1.4 : 2.3, delay: 0.45, repeat: Infinity }}
-            style={{ backgroundColor: design.secondaryHex, boxShadow: `0 0 8px ${design.secondaryHex}` }}
-            className="pointer-events-none absolute top-11 right-2 z-20 h-1.5 w-1.5 rounded-full"
-          />
-        </>
-      )}
-
-      {/* Pulsing Energy Floor Ring under Sneakers */}
-      <motion.div
-        aria-hidden="true"
-        animate={reduceMotion ? undefined : { scaleX: [0.9, 1.1, 0.9], opacity: [0.35, 0.8, 0.35] }}
-        transition={{ duration: isCheckedIn ? 1.1 : 2.2, repeat: Infinity, ease: "easeInOut" }}
-        className="pointer-events-none absolute bottom-1 h-4 w-28 rounded-full border"
-        style={{
-          borderColor: design.primaryHex,
-          boxShadow: `0 0 14px ${design.primaryHex}66`,
-        }}
-      />
-
-      {/* Animated Athlete Cutout Image */}
-      <motion.div
-        key={`athlete-${designId}`}
-        initial={reduceMotion ? false : { scale: 0.9, opacity: 0.6 }}
-        animate={
-          reduceMotion
-            ? { scale: 1, opacity: 1 }
-            : {
-                opacity: 1,
-                y: isCheckedIn ? [0, -5, 0] : [0, -3, 0],
-                scale: isCheckedIn ? [1, 1.03, 1] : [1, 1.015, 1],
-                rotate: isCheckedIn ? [-1.2, 1.2, -1.2] : [-0.5, 0.5, -0.5],
-              }
-        }
-        transition={{
-          duration: isCheckedIn ? 1.1 : 2.4,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-        className="relative z-10 h-[154px] w-[124px] overflow-hidden"
-        style={{
-          filter: design.filterCss,
-          WebkitMaskImage:
-            "radial-gradient(ellipse 88% 94% at 50% 52%, #000 66%, transparent 100%)",
-          maskImage:
-            "radial-gradient(ellipse 88% 94% at 50% 52%, #000 66%, transparent 100%)",
-        }}
-      >
-        <img
-          src="/member/board-athlete.png"
-          alt="Apex athlete lifting dumbbells"
-          draggable={false}
-          className="h-full w-full object-contain object-bottom"
-        />
-
-        {/* Sweeping Specular Rim Glint */}
-        {!reduceMotion && (
-          <motion.span
-            aria-hidden="true"
-            animate={{ x: ["-130%", "220%"] }}
-            transition={{
-              duration: 1.35,
-              repeat: Infinity,
-              repeatDelay: isCheckedIn ? 1.4 : 2.8,
-              ease: "easeInOut",
-            }}
-            className="pointer-events-none absolute inset-y-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent"
-          />
-        )}
-      </motion.div>
-    </div>
-  );
-}
-
 export default function CartoonMemberBoard({
   profile,
   attendance,
   activeSessionStart,
   nowTick,
   streakDays,
+  avatarId,
+  customPhotoUrl,
   onOpenScanner,
 }: CartoonMemberBoardProps) {
   const reduceMotion = useReducedMotion();
   const [activeTab, setActiveTab] = useState<BoardFilterTab>("all");
   const [heroDesign, setHeroDesign] = useState<HeroDesignId>("volt");
   const activeHeroDesign = HERO_DESIGNS[heroDesign];
-  const cycleHeroDesign = () => {
-    setHeroDesign((curr) => (curr === "volt" ? "cyber" : curr === "cyber" ? "gold" : "volt"));
-  };
   const [highFives, setHighFives] = useState<Record<string, number>>({
     "peer-priya": 12,
     "peer-devansh": 8,
@@ -595,40 +458,66 @@ export default function CartoonMemberBoard({
 
   return (
     <div className="member-dash flex flex-col gap-3.5 px-3.5 pt-2.5 pb-6">
-      {/* ── Hero Cartoon Arena Monitor Card (NO Check-Out UI) ── */}
+      {/* ── Instagram-Caliber Editorial Arena Monitor Card (NO Check-Out UI) ── */}
       <motion.section
         initial={reduceMotion ? false : { opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
         className={cn(
-          "relative overflow-hidden rounded-[26px] border-2 border-[#111317] bg-gradient-to-br p-4 text-white shadow-[0_6px_0_#111317] transition-colors duration-500 dark:border-white/20 dark:shadow-[0_6px_0_rgba(0,0,0,0.9)]",
+          "relative overflow-hidden rounded-[22px] border border-white/[0.12] bg-gradient-to-br p-3 text-white shadow-[0_18px_38px_-14px_rgba(0,0,0,0.68),inset_0_1px_0_rgba(255,255,255,0.08)] transition-colors duration-500",
           activeHeroDesign.cardBg
         )}
       >
-        {/* Subtle Halftone Comic Pattern + Ambient Glow */}
-        <div
+        {/* Full-bleed athlete photo as the card background */}
+        <img
+          src="/member/photos/streak.jpg"
+          alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.08]"
-          style={{
-            backgroundImage: "radial-gradient(#ffffff 1px, transparent 1px)",
-            backgroundSize: "14px 14px",
-          }}
+          draggable={false}
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[88%_28%] transition-[filter] duration-500"
+          style={{ filter: activeHeroDesign.filterCss }}
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-12 -left-10 h-44 w-44 rounded-full opacity-35 blur-2xl"
+          className="pointer-events-none absolute inset-0"
           style={{
-            background: `radial-gradient(circle, ${activeHeroDesign.primaryHex}, transparent 70%)`,
+            background:
+              "linear-gradient(90deg, rgba(6,8,11,0.94) 0%, rgba(6,8,11,0.78) 38%, rgba(6,8,11,0.18) 70%, rgba(6,8,11,0.05) 100%), linear-gradient(0deg, rgba(6,8,11,0.78) 0%, rgba(6,8,11,0) 42%), linear-gradient(180deg, rgba(6,8,11,0.55) 0%, rgba(6,8,11,0) 28%)",
           }}
         />
 
-        {/* Top League Strip + 3 Switchable Visual Design Pills */}
+        {/* Subtle Multi-Point Ambient Studio Glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-16 -left-12 h-48 w-48 rounded-full opacity-25 blur-3xl transition-colors duration-500"
+          style={{
+            background: `radial-gradient(circle, ${activeHeroDesign.primaryHex}, transparent 72%)`,
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-14 -bottom-16 h-44 w-44 rounded-full opacity-18 blur-3xl transition-colors duration-500"
+          style={{
+            background: `radial-gradient(circle, ${activeHeroDesign.secondaryHex}, transparent 72%)`,
+          }}
+        />
+
+        {/* Top Verified League Bar + Instagram Glass Filter Switch */}
         <div className="relative z-10 mb-2 flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.07] px-2.5 py-0.5 text-[9.5px] font-extrabold tracking-wider text-white/85 uppercase">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.06] px-2.5 py-1 text-[10px] font-semibold tracking-wider text-white/90 uppercase backdrop-blur-md">
             <Crown className="h-3 w-3 text-[#facc15]" />
-            Platinum League
+            <span>Platinum League</span>
+            <BadgeCheck
+              className="h-3 w-3 shrink-0"
+              style={{ color: activeHeroDesign.primaryHex }}
+            />
           </span>
-          <div className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.06] p-0.5">
+
+          <div
+            role="group"
+            aria-label="Card color theme"
+            className="inline-flex items-center gap-0.5 rounded-full border border-white/[0.1] bg-white/[0.06] p-0.5 backdrop-blur-md"
+          >
             {(["volt", "cyber", "gold"] as const).map((id) => {
               const d = HERO_DESIGNS[id];
               const isOn = heroDesign === id;
@@ -638,56 +527,82 @@ export default function CartoonMemberBoard({
                   type="button"
                   onClick={() => setHeroDesign(id)}
                   className={cn(
-                    "rounded-full px-2 py-0.5 text-[9px] font-extrabold transition",
-                    isOn ? "text-[#111317] shadow-xs" : "text-white/65 hover:text-white"
+                    "relative rounded-full px-2.5 py-0.5 text-[10px] font-semibold transition-colors",
+                    isOn ? "" : "text-white/60 hover:text-white/90"
                   )}
-                  style={isOn ? { backgroundColor: d.primaryHex } : undefined}
+                  style={isOn ? { color: d.pillTextHex } : undefined}
                 >
-                  {d.label}
+                  {isOn && (
+                    <motion.span
+                      layoutId="hero-fx-pill"
+                      transition={{ type: "spring", stiffness: 460, damping: 32 }}
+                      className="absolute inset-0 rounded-full shadow-xs"
+                      style={{ backgroundColor: d.primaryHex }}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="relative z-10">{d.label}</span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        <div className="relative z-10 flex items-center justify-between gap-2">
-          <CartoonAthleteHero
-            isCheckedIn={isCheckedIn}
-            designId={heroDesign}
-            onCycleDesign={cycleHeroDesign}
-          />
-
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
+        {/* Main Split Row: Story-Ring Athlete Tile + Editorial Insights */}
+        <div className="relative z-10 flex items-center gap-3.5">
+          <div className="flex min-w-0 max-w-[62%] flex-1 flex-col justify-center gap-1.5">
+            {/* Status + Level Meta Row */}
             <div className="flex flex-wrap items-center justify-between gap-1.5">
               <span
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full border border-[#111317] px-2.5 py-0.5 text-[9.5px] font-black tracking-wider uppercase",
+                className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold tracking-wide uppercase backdrop-blur-md"
+                style={
                   isCheckedIn
-                    ? "bg-[rgb(var(--apex-primary))] text-[#111317]"
-                    : "bg-white/15 text-white"
-                )}
+                    ? {
+                        backgroundColor: activeHeroDesign.primaryHex,
+                        borderColor: "transparent",
+                        color: activeHeroDesign.pillTextHex,
+                      }
+                    : {
+                        backgroundColor: "rgba(255,255,255,0.07)",
+                        borderColor: "rgba(255,255,255,0.1)",
+                        color: "rgba(255,255,255,0.92)",
+                      }
+                }
               >
                 <span
                   className={cn(
                     "h-1.5 w-1.5 rounded-full",
-                    isCheckedIn ? "animate-ping bg-[#111317]" : "bg-[#22c55e]"
+                    isCheckedIn ? "animate-ping" : ""
                   )}
+                  style={{
+                    backgroundColor: isCheckedIn
+                      ? activeHeroDesign.pillTextHex
+                      : "#22c55e",
+                  }}
                 />
                 {isCheckedIn ? "Live Check-In" : "Arena Ready"}
               </span>
 
-              <span className="rounded-full bg-white/12 px-2.5 py-0.5 text-[10px] font-extrabold text-[rgb(var(--apex-primary))] tabular-nums">
+              <span
+                className="rounded-full border border-white/[0.1] bg-white/[0.07] px-2.5 py-0.5 text-[10.5px] font-semibold tabular-nums backdrop-blur-md"
+                style={{ color: activeHeroDesign.primaryHex }}
+              >
                 {isCheckedIn ? `+${liveSessionPts} XP` : `Lvl ${level}`}
               </span>
             </div>
 
+            {/* Hero Time Readout */}
             <div>
-              <p className="m-0 text-[10px] font-semibold tracking-wider text-white/55 uppercase">
+              <p className="m-0 text-[10px] font-medium tracking-[0.06em] text-white/50 uppercase">
                 {isCheckedIn ? "Active Session Timer" : "Total Monitored Time"}
               </p>
-              <div className="mt-0.5 flex items-baseline gap-1.5">
-                <Timer className="h-4 w-4 shrink-0 text-[rgb(var(--apex-primary))]" strokeWidth={2.4} />
-                <strong className="font-mono text-[24px] leading-none font-black tracking-tight tabular-nums">
+              <div className="mt-1 flex items-center gap-2">
+                <Timer
+                  className="h-4.5 w-4.5 shrink-0"
+                  style={{ color: activeHeroDesign.primaryHex }}
+                  strokeWidth={2.2}
+                />
+                <strong className="text-[23px] leading-none font-bold tracking-tight text-white tabular-nums">
                   {isCheckedIn && liveElapsedSeconds !== null
                     ? formatElapsedHms(liveElapsedSeconds)
                     : formatHoursMins(yourMinutes)}
@@ -695,39 +610,49 @@ export default function CartoonMemberBoard({
               </div>
             </div>
 
-            {/* Check-In Timestamp Pill */}
-            <div className="flex items-center justify-between rounded-xl border border-white/15 bg-white/[0.07] px-2.5 py-1.5 text-[10.5px]">
-              <span className="inline-flex items-center gap-1.5 truncate font-semibold text-white/80">
-                <Clock className="h-3 w-3 shrink-0 text-[rgb(var(--apex-primary))]" />
+            {/* Context + Club Rank Pill */}
+            <div className="flex items-center justify-between gap-2 rounded-[12px] border border-white/[0.09] bg-black/30 px-2.5 py-1.5 text-[10.5px] backdrop-blur-sm">
+              <span className="inline-flex min-w-0 items-center gap-1.5 truncate font-medium text-white/80">
+                <Clock
+                  className="h-3.5 w-3.5 shrink-0"
+                  style={{ color: activeHeroDesign.primaryHex }}
+                />
                 {isCheckedIn && liveSessionRec
-                  ? `Checked in ${formatClockTime(liveSessionRec.checkInIso)}`
+                  ? `In ${formatClockTime(liveSessionRec.checkInIso)}`
                   : activeSessionStart
-                    ? `Checked in ${formatClockTime(activeSessionStart)}`
+                    ? `In ${formatClockTime(activeSessionStart)}`
                     : "Tap QR to start"}
               </span>
-              <span className="shrink-0 font-extrabold text-[rgb(var(--apex-primary))] tabular-nums">
+              <span
+                className="shrink-0 rounded-md bg-white/[0.08] px-1.5 py-0.5 text-[10.5px] font-bold tabular-nums"
+                style={{ color: activeHeroDesign.primaryHex }}
+              >
                 #{yourRank}
               </span>
             </div>
           </div>
         </div>
 
-        {/* Session Progress & Check-In Trigger */}
-        <div className="relative z-10 mt-3 rounded-2xl border border-white/15 bg-white/[0.06] p-3 backdrop-blur-md">
-          <div className="mb-1.5 flex items-center justify-between text-[10.5px] font-bold">
-            <span className="text-white/80">
+        {/* Session Progress & Instagram Primary CTA */}
+        <div className="relative z-10 mt-2.5 rounded-[16px] border border-white/[0.09] bg-black/35 p-2.5 backdrop-blur-md">
+          <div className="mb-1.5 flex items-center justify-between text-[10.5px]">
+            <span className="font-medium text-white/80">
               {isCheckedIn ? "Session Goal Progress" : "Daily 60m Session Target"}
             </span>
-            <span className="text-[rgb(var(--apex-primary))] tabular-nums">
+            <span
+              className="font-semibold tabular-nums"
+              style={{ color: activeHeroDesign.primaryHex }}
+            >
               {sessionProgressPct}%
             </span>
           </div>
-          <div className="h-2.5 w-full overflow-hidden rounded-full border border-white/15 bg-black/40">
+
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.12]">
             <motion.div
-              className="h-full rounded-full"
+              className="relative h-full rounded-full"
               style={{
-                background:
-                  "repeating-linear-gradient(45deg, rgb(var(--apex-primary)), rgb(var(--apex-primary)) 8px, #bef264 8px, #bef264 16px)",
+                background: `linear-gradient(90deg, ${activeHeroDesign.secondaryHex}, ${activeHeroDesign.primaryHex})`,
+                boxShadow: `0 0 12px ${activeHeroDesign.primaryHex}66`,
               }}
               initial={false}
               animate={{ width: `${sessionProgressPct}%` }}
@@ -736,14 +661,20 @@ export default function CartoonMemberBoard({
           </div>
 
           {!isCheckedIn && (
-            <button
+            <motion.button
               type="button"
               onClick={onOpenScanner}
-              className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border-2 border-[#111317] bg-[rgb(var(--apex-primary))] py-2.5 text-[12px] font-black text-[#111317] shadow-[0_3px_0_#111317] transition active:translate-y-0.5 active:shadow-none"
+              whileTap={reduceMotion ? undefined : { scale: 0.985 }}
+              className="mt-2.5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-[12px] text-[12.5px] font-bold tracking-tight transition-[filter,transform] hover:brightness-105"
+              style={{
+                background: activeHeroDesign.ctaGradient,
+                color: activeHeroDesign.ctaTextHex,
+                boxShadow: `0 10px 24px -8px ${activeHeroDesign.primaryHex}66, inset 0 1px 0 rgba(255,255,255,0.42)`,
+              }}
             >
-              <QrCode className="h-4 w-4" strokeWidth={2.5} />
+              <QrCode className="h-4 w-4" strokeWidth={2.3} />
               Scan QR to Check In
-            </button>
+            </motion.button>
           )}
         </div>
       </motion.section>
@@ -881,12 +812,16 @@ export default function CartoonMemberBoard({
                   </motion.span>
                 )}
 
-                <CartoonPortrait
-                  variant={entry.variant}
-                  accentHex={entry.accentHex}
-                  isLive={entry.inGym}
-                  size={isFirst ? "lg" : "md"}
-                />
+                {entry.isYou ? (
+                  <YouPortrait avatarId={avatarId} customPhotoUrl={customPhotoUrl} initials={initialsOf(entry.name)} accentHex={entry.accentHex} size={isFirst ? "lg" : "md"} />
+                ) : (
+                  <CartoonPortrait
+                    variant={entry.variant}
+                    accentHex={entry.accentHex}
+                    isLive={entry.inGym}
+                    size={isFirst ? "lg" : "md"}
+                  />
+                )}
 
                 <div className="mt-1.5 flex max-w-full items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2 py-0.5 backdrop-blur-md">
                   <span className="truncate text-[10.5px] font-extrabold text-white">
@@ -1029,12 +964,16 @@ export default function CartoonMemberBoard({
                     {rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : `#${rank}`}
                   </span>
 
-                  <CartoonPortrait
-                    variant={entry.variant}
-                    accentHex={entry.accentHex}
-                    isLive={entry.inGym}
-                    size="sm"
-                  />
+                  {entry.isYou ? (
+                    <YouPortrait avatarId={avatarId} customPhotoUrl={customPhotoUrl} initials={initialsOf(entry.name)} accentHex={entry.accentHex} size="sm" />
+                  ) : (
+                    <CartoonPortrait
+                      variant={entry.variant}
+                      accentHex={entry.accentHex}
+                      isLive={entry.inGym}
+                      size="sm"
+                    />
+                  )}
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">

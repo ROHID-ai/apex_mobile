@@ -1549,6 +1549,8 @@ function MemberMobileStudioInner() {
                     activeSessionStart={activeSessionStart}
                     nowTick={nowTick}
                     streakDays={streakDays}
+                    avatarId={avatarId}
+                    customPhotoUrl={customPhotoUrl}
                     onOpenScanner={() => setIsScannerOpen(true)}
                   />
                 )}
