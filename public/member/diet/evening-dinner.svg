@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+  <defs>
+    <radialGradient id="din-glow" cx="50%" cy="54%" r="48%">
+      <stop offset="0%" stop-color="#C5F135" stop-opacity="0.22"/>
+      <stop offset="68%" stop-color="#0e1116" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="240" height="240" fill="#0e1116"/>
+  <rect width="240" height="240" fill="url(#din-glow)"/>
+
+  <ellipse cx="120" cy="192" rx="88" ry="12" fill="#060709" opacity="0.85"/>
+
+  <!-- Subtle Neon-Lime Steam & Glow Lines -->
+  <path d="M84 74 C80 62, 90 54, 86 42" stroke="#C5F135" stroke-width="2.2" stroke-linecap="round" opacity="0.75"/>
+  <path d="M114 70 C110 58, 120 50, 116 38" stroke="#C5F135" stroke-width="2.2" stroke-linecap="round" opacity="0.55"/>
+
+  <!-- Sleek Dark Dinner Plate -->
+  <g stroke="#08090c" stroke-width="3" stroke-linejoin="round">
+    <ellipse cx="114" cy="136" rx="76" ry="44" fill="#232833"/>
+    <ellipse cx="114" cy="134" rx="64" ry="35" fill="#14171e"/>
+    <path d="M56 152 C78 168, 150 168, 172 152" stroke="#C5F135" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+
+    <!-- Broccoli Florets (Top-Right on plate) -->
+    <g>
+      <path d="M138 118 L142 132" stroke="#15803d" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="132" cy="112" r="10" fill="#22c55e" stroke-width="2.4"/>
+      <circle cx="146" cy="108" r="11" fill="#16a34a" stroke-width="2.4"/>
+      <circle cx="156" cy="118" r="9" fill="#4ade80" stroke-width="2.4"/>
+    </g>
+
+    <!-- Roasted Sweet Potato Cubes (Bottom-Right) -->
+    <rect x="122" y="132" width="18" height="16" rx="4" transform="rotate(-8 131 140)" fill="#f97316" stroke-width="2.3"/>
+    <rect x="142" y="136" width="16" height="15" rx="4" transform="rotate(12 150 143)" fill="#ea580c" stroke-width="2.3"/>
+    <rect x="108" y="144" width="16" height="14" rx="4" transform="rotate(6 116 151)" fill="#fb923c" stroke-width="2.3"/>
+
+    <!-- Pan-Seared Salmon Fillet (Left-Center Hero) -->
+    <path d="M60 120 C68 100, 108 98, 126 114 C130 126, 114 138, 84 140 C66 140, 56 130, 60 120 Z" fill="#fb7185" stroke-width="2.8"/>
+    <path d="M68 116 C82 108, 104 108, 118 118" stroke="#fecdd3" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+    <path d="M74 126 C88 120, 104 120, 116 126" stroke="#fecdd3" stroke-width="2" stroke-linecap="round" fill="none"/>
+    <!-- Crispy Skin Edge -->
+    <path d="M62 128 C78 138, 108 136, 124 122" stroke="#f43f5e" stroke-width="3" stroke-linecap="round" fill="none"/>
+
+    <!-- Lemon / Lime Garnish Wedge -->
+    <path d="M74 146 C82 136, 98 138, 102 150 C90 156, 78 154, 74 146 Z" fill="#C5F135" stroke-width="2.2"/>
+  </g>
+
+  <!-- Herbal Hydration Glass (Far Right) -->
+  <g stroke="#08090c" stroke-width="2.8" stroke-linejoin="round">
+    <path d="M174 88 L208 88 L202 156 C201 162, 197 166, 191 166 L191 166 C185 166, 181 162, 180 156 Z" fill="#1b222c"/>
+    <path d="M178 108 L204 108 L200 154 C199.5 159, 196 162, 191 162 C186 162, 182.5 159, 182 154 Z" fill="#C5F135" fill-opacity="0.72"/>
+    <!-- Mint Leaf & Straw -->
+    <path d="M192 66 L186 126" stroke="#C5F135" stroke-width="3.2" stroke-linecap="round"/>
+    <ellipse cx="196" cy="100" rx="7" ry="4" transform="rotate(-25 196 100)" fill="#22c55e" stroke-width="2"/>
+  </g>
+</svg>

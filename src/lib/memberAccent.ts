@@ -1,0 +1,28 @@
+export type MemberAccentId = "green" | "violet" | "orange" | "red" | "yellow";
+
+export type MemberAccent = {
+  id: MemberAccentId;
+  label: string;
+  rgb: string;
+  hex: string;
+  onPrimaryRgb: string;
+};
+
+export const MEMBER_ACCENTS: MemberAccent[] = [
+  { id: "green", label: "Lime", rgb: "197 241 53", hex: "#C5F135", onPrimaryRgb: "17 19 23" },
+  { id: "violet", label: "Violet", rgb: "139 92 246", hex: "#8B5CF6", onPrimaryRgb: "255 255 255" },
+  { id: "orange", label: "Amber", rgb: "249 115 22", hex: "#F97316", onPrimaryRgb: "255 255 255" },
+  { id: "red", label: "Crimson", rgb: "239 68 68", hex: "#EF4444", onPrimaryRgb: "255 255 255" },
+  { id: "yellow", label: "Gold", rgb: "234 179 8", hex: "#EAB308", onPrimaryRgb: "17 19 23" },
+];
+
+export const FLOW_BRIDGE: Record<string, string[]> = {
+  "green-violet": ["#C5F135", "#34D399", "#3B82F6", "#8B5CF6"],
+  "violet-orange": ["#8B5CF6", "#D946EF", "#FB7185", "#F97316"],
+  "orange-red": ["#F97316", "#FB7185", "#EF4444"],
+  "red-yellow": ["#EF4444", "#F97316", "#EAB308"],
+};
+
+export function getMemberAccent(id: MemberAccentId): MemberAccent {
+  return MEMBER_ACCENTS.find((a) => a.id === id) ?? MEMBER_ACCENTS[0];
+}

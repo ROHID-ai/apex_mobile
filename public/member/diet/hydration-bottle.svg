@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+  <defs>
+    <radialGradient id="hyd-glow" cx="50%" cy="52%" r="48%">
+      <stop offset="0%" stop-color="#C5F135" stop-opacity="0.24"/>
+      <stop offset="68%" stop-color="#0e1116" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="flask-body" x1="78" y1="68" x2="162" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#272c36"/>
+      <stop offset="55%" stop-color="#15181f"/>
+      <stop offset="100%" stop-color="#0d0f14"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="240" height="240" fill="#0e1116"/>
+  <rect width="240" height="240" fill="url(#hyd-glow)"/>
+
+  <ellipse cx="120" cy="204" rx="58" ry="10" fill="#060709" opacity="0.85"/>
+
+  <!-- Water Splash Arcs in Neon-Lime -->
+  <path d="M56 108 C46 126, 48 152, 62 170" stroke="#C5F135" stroke-width="2.4" stroke-linecap="round" opacity="0.75"/>
+  <path d="M184 108 C194 126, 192 152, 178 170" stroke="#C5F135" stroke-width="2.4" stroke-linecap="round" opacity="0.75"/>
+
+  <!-- Hydro Sports Flask -->
+  <g stroke="#08090c" stroke-width="3.2" stroke-linejoin="round">
+    <!-- Loop Handle -->
+    <path d="M104 42 C104 30, 136 30, 136 42" stroke="#C5F135" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <!-- Cap -->
+    <rect x="96" y="42" width="48" height="18" rx="6" fill="#C5F135"/>
+    <!-- Neck -->
+    <path d="M98 60 H142 L156 80 H84 Z" fill="#1f242d"/>
+    <!-- Main Body -->
+    <rect x="78" y="80" width="84" height="118" rx="18" fill="url(#flask-body)"/>
+    <!-- Water Level Window -->
+    <rect x="94" y="96" width="52" height="82" rx="10" fill="#101319" stroke="#C5F135" stroke-width="2"/>
+    <path d="M96 126 Q108 120 120 126 T144 126 L144 176 H96 Z" fill="#C5F135" fill-opacity="0.82" stroke="none"/>
+    <!-- Droplet Emblem -->
+    <path d="M120 134 C120 134, 130 146, 130 153 C130 159, 125.5 163, 120 163 C114.5 163, 110 159, 110 153 C110 146, 120 134, 120 134 Z" fill="#111317" stroke="none"/>
+  </g>
+</svg>

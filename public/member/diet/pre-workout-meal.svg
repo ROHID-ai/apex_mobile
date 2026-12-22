@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+  <defs>
+    <radialGradient id="pw-glow" cx="50%" cy="52%" r="48%">
+      <stop offset="0%" stop-color="#C5F135" stop-opacity="0.22"/>
+      <stop offset="65%" stop-color="#0e1116" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shaker-body" x1="145" y1="60" x2="205" y2="188" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2c313c"/>
+      <stop offset="55%" stop-color="#181b22"/>
+      <stop offset="100%" stop-color="#0f1116"/>
+    </linearGradient>
+    <linearGradient id="bowl-body" x1="36" y1="128" x2="146" y2="186" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2a2f3a"/>
+      <stop offset="100%" stop-color="#13161c"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="240" height="240" fill="#0e1116"/>
+  <rect width="240" height="240" fill="url(#pw-glow)"/>
+
+  <!-- Table Ground Shadow -->
+  <ellipse cx="120" cy="192" rx="88" ry="12" fill="#060709" opacity="0.85"/>
+
+  <!-- Subtle Neon-Lime Steam / Energy Arcs -->
+  <path d="M56 96 C52 84, 62 76, 58 64" stroke="#C5F135" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
+  <path d="M74 92 C70 80, 80 72, 76 60" stroke="#C5F135" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+  <path d="M196 82 C206 96, 206 118, 196 134" stroke="#C5F135" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/>
+
+  <!-- Protein Shaker Bottle (Right) -->
+  <g stroke="#08090c" stroke-width="3" stroke-linejoin="round">
+    <!-- Bottle Body -->
+    <path d="M148 84 L198 84 L193 180 C192.5 186, 187 190, 180 190 L166 190 C159 190, 153.5 186, 153 180 Z" fill="url(#shaker-body)"/>
+    <!-- Shaker Highlight Strip -->
+    <path d="M158 92 L161 178" stroke="#ffffff" stroke-opacity="0.16" stroke-width="4" stroke-linecap="round"/>
+    <!-- Lime Measurement Band -->
+    <rect x="163" y="114" width="20" height="36" rx="5" fill="#111317" stroke="#C5F135" stroke-width="1.8"/>
+    <path d="M174 121 L169 132 H174 L172 142 L179 130 H174 Z" fill="#C5F135" stroke="none"/>
+    <!-- Shaker Collar & Neon Lid -->
+    <rect x="144" y="72" width="58" height="14" rx="5" fill="#C5F135"/>
+    <path d="M151 72 L156 58 C157 54, 160 52, 165 52 L181 52 C186 52, 189 54, 190 58 L195 72 Z" fill="#232730"/>
+    <!-- Flip Cap Spout -->
+    <rect x="168" y="42" width="14" height="12" rx="3" fill="#C5F135"/>
+    <circle cx="192" cy="54" r="5" fill="#181b22" stroke="#C5F135" stroke-width="2"/>
+  </g>
+
+  <!-- Pre-Workout Oatmeal Bowl (Left/Center) -->
+  <g stroke="#08090c" stroke-width="3" stroke-linejoin="round">
+    <!-- Bowl Rim Back -->
+    <ellipse cx="92" cy="134" rx="56" ry="18" fill="#1c2028"/>
+    <!-- Oatmeal Base -->
+    <ellipse cx="92" cy="136" rx="49" ry="14" fill="#d8b98a"/>
+    <path d="M48 136 C60 124, 124 124, 136 136 C120 144, 64 144, 48 136 Z" fill="#ebd1a7" stroke="none"/>
+
+    <!-- Sliced Banana Coins -->
+    <ellipse cx="68" cy="132" rx="10" ry="6" fill="#fde68a" stroke-width="2.2"/>
+    <ellipse cx="68" cy="132" rx="4" ry="2" fill="#f59e0b" opacity="0.35" stroke="none"/>
+    <ellipse cx="83" cy="126" rx="10" ry="6" fill="#fef08a" stroke-width="2.2"/>
+    <ellipse cx="83" cy="126" rx="4" ry="2" fill="#f59e0b" opacity="0.35" stroke="none"/>
+    <ellipse cx="98" cy="130" rx="10" ry="6" fill="#fde68a" stroke-width="2.2"/>
+
+    <!-- Blueberries & Soaked Almonds -->
+    <circle cx="115" cy="131" r="5.5" fill="#3b82f6" stroke-width="2.2"/>
+    <circle cx="113" cy="129" r="1.5" fill="#93c5fd" stroke="none"/>
+    <circle cx="124" cy="137" r="5" fill="#2563eb" stroke-width="2.2"/>
+    <ellipse cx="78" cy="139" rx="7" ry="4" transform="rotate(-14 78 139)" fill="#9a5b25" stroke-width="2"/>
+    <ellipse cx="106" cy="140" rx="7" ry="4" transform="rotate(18 106 140)" fill="#b4692c" stroke-width="2"/>
+
+    <!-- Bowl Front Shell -->
+    <path d="M36 134 C38 172, 58 188, 92 188 C126 188, 146 172, 148 134 C132 148, 52 148, 36 134 Z" fill="url(#bowl-body)"/>
+    <!-- Neon-Lime Bowl Accent Ring -->
+    <path d="M43 148 C62 158, 122 158, 141 148" stroke="#C5F135" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+  </g>
+</svg>

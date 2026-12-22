@@ -1,26 +1,88 @@
 @import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-inter: var(--font-inter), "Inter", system-ui, sans-serif;
+  --color-apex-primary: rgb(var(--apex-primary));
+  --color-apex-primary-hover: rgb(var(--apex-primary-hover));
+  --color-apex-primary-light: rgb(var(--apex-primary-light));
+  --color-apex-heading: rgb(var(--apex-heading));
+  --color-apex-body: rgb(var(--apex-body));
+  --color-apex-surface: rgb(var(--apex-surface));
+  --color-apex-card: rgb(var(--apex-card));
+  --color-apex-border: rgb(var(--apex-border));
+  --color-apex-muted: rgb(var(--apex-muted));
+  --color-apex-on-primary: rgb(var(--apex-on-primary));
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  --apex-primary: 197 241 53;
+  --apex-primary-hover: 174 220 34;
+  --apex-primary-light: 236 252 203;
+  --apex-heading: 17 19 23;
+  --apex-body: 75 85 99;
+  --apex-surface: 247 248 249;
+  --apex-page: 247 248 249;
+  --apex-card: 255 255 255;
+  --apex-border: 229 231 235;
+  --apex-muted: 107 114 128;
+  --apex-on-primary: 17 19 23;
+  --apex-wash-a: rgba(197, 241, 53, 0.16);
+  --apex-wash-b: rgba(163, 230, 53, 0.08);
+  --apex-wash-c: rgba(17, 19, 23, 0.03);
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-bg-strong: rgba(255, 255, 255, 0.92);
+  --glass-bg-soft: rgba(255, 255, 255, 0.6);
+  --glass-border: rgba(17, 19, 23, 0.07);
+  --glass-border-soft: rgba(17, 19, 23, 0.04);
+  --glass-highlight: rgba(255, 255, 255, 0.96);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 10px 28px -8px rgba(17, 19, 23, 0.07);
+  --shadow-card-hover: 0 1px 0 rgba(255, 255, 255, 0.95) inset, 0 0 0 1px rgb(var(--apex-primary) / 0.45),
+    0 16px 36px -8px rgba(17, 19, 23, 0.1);
+  color-scheme: light;
+}
+
+html.dark {
+  --apex-heading: 255 255 255;
+  --apex-body: 180 180 180;
+  --apex-surface: 22 22 25;
+  --apex-page: 5 5 6;
+  --apex-card: 18 18 20;
+  --apex-border: 52 52 58;
+  --apex-muted: 134 134 142;
+  --apex-primary-light: 20 40 25;
+  --glass-bg: rgba(18, 18, 18, 0.72);
+  --glass-bg-strong: rgba(22, 22, 22, 0.88);
+  --glass-bg-soft: rgba(12, 12, 12, 0.62);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-border-soft: rgba(255, 255, 255, 0.06);
+  --glass-highlight: rgba(255, 255, 255, 0.12);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 14px 40px rgba(0, 0, 0, 0.55);
+  --shadow-card-hover: 0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 0 0 1px rgb(var(--apex-primary) / 0.35),
+    0 0 24px rgb(var(--apex-primary) / 0.08), 0 16px 44px rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  overflow-x: clip;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background-color: #f5f6f8;
+  color: #0f172a;
+  font-family: var(--font-jakarta), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+html.dark body {
+  background-color: #000000;
+  color: #f4f4f5;
 }

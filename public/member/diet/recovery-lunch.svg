@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+  <defs>
+    <radialGradient id="lunch-glow" cx="50%" cy="54%" r="48%">
+      <stop offset="0%" stop-color="#C5F135" stop-opacity="0.24"/>
+      <stop offset="68%" stop-color="#0e1116" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="plate-rim" x1="34" y1="68" x2="206" y2="188" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2c313d"/>
+      <stop offset="100%" stop-color="#14171e"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="240" height="240" fill="#0e1116"/>
+  <rect width="240" height="240" fill="url(#lunch-glow)"/>
+
+  <ellipse cx="120" cy="190" rx="86" ry="13" fill="#060709" opacity="0.85"/>
+
+  <!-- Subtle Neon-Lime Orbit Arcs -->
+  <path d="M38 108 C32 82, 52 56, 78 52" stroke="#C5F135" stroke-width="2.2" stroke-linecap="round" opacity="0.75"/>
+  <path d="M202 104 C208 80, 190 58, 166 54" stroke="#C5F135" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/>
+
+  <!-- Deep Power Bowl Base -->
+  <g stroke="#08090c" stroke-width="3" stroke-linejoin="round">
+    <ellipse cx="120" cy="126" rx="82" ry="48" fill="url(#plate-rim)"/>
+    <ellipse cx="120" cy="124" rx="71" ry="39" fill="#101319"/>
+
+    <!-- Fresh Greens & Spinach Bed (Bottom-Right) -->
+    <circle cx="150" cy="112" r="18" fill="#16a34a" stroke-width="2.4"/>
+    <circle cx="164" cy="126" r="15" fill="#22c55e" stroke-width="2.4"/>
+    <circle cx="144" cy="134" r="14" fill="#15803d" stroke-width="2.4"/>
+
+    <!-- Seasoned Jeera Brown Rice Mound (Bottom-Left) -->
+    <path d="M62 128 C64 108, 96 102, 114 114 C122 124, 118 148, 94 150 C72 152, 60 142, 62 128 Z" fill="#eadbc2" stroke-width="2.5"/>
+    <circle cx="80" cy="124" r="2" fill="#92400e" stroke="none"/>
+    <circle cx="96" cy="120" r="2" fill="#92400e" stroke="none"/>
+    <circle cx="88" cy="134" r="2" fill="#92400e" stroke="none"/>
+    <circle cx="104" cy="132" r="2" fill="#92400e" stroke="none"/>
+
+    <!-- Grilled Protein Slices (Center-Top) -->
+    <path d="M78 96 C92 80, 134 80, 148 96 C154 108, 142 122, 120 122 C96 122, 74 112, 78 96 Z" fill="#d97706" stroke-width="2.6"/>
+    <path d="M90 95 L106 112 M108 92 L124 112 M126 94 L140 110" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- Avocado / Lime Slices (Front Center-Right) -->
+    <path d="M114 134 C120 122, 144 124, 148 138 C138 148, 118 148, 114 134 Z" fill="#C5F135" stroke-width="2.4"/>
+    <path d="M122 135 C126 129, 138 130, 140 137" stroke="#4d7c0f" stroke-width="2" stroke-linecap="round" fill="none"/>
+
+    <!-- Cucumber Rounds (Front Left) -->
+    <circle cx="86" cy="144" r="11" fill="#86efac" stroke-width="2.4"/>
+    <circle cx="86" cy="144" r="7" fill="#dcfce7" stroke="none"/>
+    <circle cx="104" cy="148" r="10" fill="#4ade80" stroke-width="2.4"/>
+    <circle cx="104" cy="148" r="6" fill="#bbf7d0" stroke="none"/>
+
+    <!-- Front Bowl Lip with Neon-Lime Accent -->
+    <path d="M38 126 C44 166, 78 184, 120 184 C162 184, 196 166, 202 126 C182 158, 58 158, 38 126 Z" fill="#1e222b"/>
+    <path d="M54 156 C80 170, 160 170, 186 156" stroke="#C5F135" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+  </g>
+</svg>
