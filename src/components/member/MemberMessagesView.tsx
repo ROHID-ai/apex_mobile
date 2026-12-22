@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BadgeCheck,
+  Check,
   CheckCheck,
   CornerUpLeft,
   Heart,
@@ -122,7 +123,7 @@ export default function MemberMessagesView({
       >
         {/* Search Bar + QR Join Pill */}
         <div className="flex items-center gap-2">
-          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-2xl border border-black/[0.06] bg-white/85 px-3 py-2 shadow-2xs backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.06]">
+          <div className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full bg-white px-4 shadow-[0_1px_2px_rgba(16,24,40,0.06)] focus-within:ring-2 focus-within:ring-[rgb(var(--apex-primary))] dark:bg-white/[0.07] dark:shadow-none">
             <Search className="h-4 w-4 shrink-0 text-black/40 dark:text-white/40" />
             <input
               type="text"
@@ -142,38 +143,10 @@ export default function MemberMessagesView({
               </button>
             )}
           </div>
-
-          <button
-            type="button"
-            onClick={onOpenJoinQr}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-2xl bg-[#111317] px-3 py-2 text-[12px] font-extrabold text-[rgb(var(--apex-primary))] shadow-xs transition active:scale-95 dark:bg-[rgb(var(--apex-primary))] dark:text-[#111317]"
-          >
-            <QrCode className="h-3.5 w-3.5" />
-            <span>Join QR</span>
-          </button>
         </div>
 
         {/* Instagram Notes / Active Coaches & Groups Strip */}
         <div className="-mx-3.5 flex gap-3 overflow-x-auto px-3.5 pt-2 pb-1 [scrollbar-width:none]">
-          {/* User's own Note / Scan QR Bubble */}
-          <button
-            type="button"
-            onClick={onOpenJoinQr}
-            className="flex w-[64px] shrink-0 flex-col items-center gap-1 text-center transition active:scale-95"
-          >
-            <div className="relative">
-              <div className="absolute -top-2.5 left-1/2 z-10 -translate-x-1/2 rounded-full border border-black/[0.06] bg-white px-2 py-0.5 text-[9px] font-bold whitespace-nowrap text-black shadow-xs dark:border-white/15 dark:bg-[#23262f] dark:text-white">
-                Join QR
-              </div>
-              <div className="grid h-13 w-13 place-items-center rounded-full border border-dashed border-black/25 bg-white/80 text-black dark:border-white/25 dark:bg-white/10 dark:text-white">
-                <QrCode className="h-5 w-5" />
-              </div>
-            </div>
-            <span className="w-full truncate text-[10.5px] font-semibold text-apex-muted">
-              Scan Group
-            </span>
-          </button>
-
           {joinedThreads.map((t) => (
             <button
               key={`note-${t.id}`}
@@ -189,11 +162,12 @@ export default function MemberMessagesView({
                 )}
                 {/* IG Story Gradient Ring */}
                 <div
-                  className="grid h-13 w-13 place-items-center rounded-full p-[2.2px]"
+                  className="grid h-14 w-14 place-items-center rounded-full p-[2.5px]"
                   style={{
-                    background: t.online
-                      ? "linear-gradient(135deg, #f59e0b, #ec4899, #6366f1)"
-                      : "rgba(120,120,128,0.28)",
+                    background:
+                      t.unreadCount > 0
+                        ? "linear-gradient(135deg, #c5f135, #84cc16 45%, #034dff)"
+                        : "rgba(120,120,128,0.28)",
                   }}
                 >
                   <div
@@ -215,7 +189,7 @@ export default function MemberMessagesView({
         </div>
 
         {/* Telegram Folder Tabs */}
-        <div className="flex items-center gap-1.5 rounded-2xl bg-black/[0.045] p-1 dark:bg-white/[0.06]">
+        <div className="flex items-center gap-2">
           {(
             [
               { id: "all", label: "All Chats", count: unreadCounts.all },
@@ -230,10 +204,10 @@ export default function MemberMessagesView({
                 type="button"
                 onClick={() => setFolder(tab.id)}
                 className={cn(
-                  "flex flex-1 items-center justify-center gap-1.5 rounded-xl py-1.5 text-[12px] font-extrabold transition",
+                  "flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-[12.5px] font-bold transition",
                   active
-                    ? "bg-white text-[#111317] shadow-2xs dark:bg-[#1e222b] dark:text-white"
-                    : "text-apex-muted"
+                    ? "bg-[#111317] text-white dark:bg-[rgb(var(--apex-primary))] dark:text-[#111317]"
+                    : "bg-white text-apex-muted shadow-[0_1px_2px_rgba(16,24,40,0.06)] dark:bg-white/[0.06] dark:shadow-none"
                 )}
               >
                 <span>{tab.label}</span>
@@ -242,7 +216,7 @@ export default function MemberMessagesView({
                     className={cn(
                       "rounded-full px-1.5 py-0.2 text-[10px] font-black tabular-nums",
                       active
-                        ? "bg-[rgb(var(--apex-primary))] text-[rgb(var(--apex-on-primary))]"
+                        ? "bg-[rgb(var(--apex-primary))] text-[#111317]"
                         : "bg-black/10 text-black/65 dark:bg-white/15 dark:text-white/75"
                     )}
                   >
@@ -255,13 +229,25 @@ export default function MemberMessagesView({
         </div>
 
         {/* Thread Rows */}
-        <div className="overflow-hidden rounded-[24px] border border-black/[0.05] bg-white/85 shadow-[0_1px_0_rgba(255,255,255,0.95)_inset,0_10px_24px_-8px_rgba(15,23,42,0.06)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.05]">
+        <div className="overflow-hidden rounded-[26px] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04),0_14px_30px_-16px_rgba(16,24,40,0.18)] dark:bg-[#14171c] dark:shadow-none dark:ring-1 dark:ring-white/[0.06]">
           {filteredThreads.length === 0 ? (
             <div className="px-4 py-8 text-center">
               <p className="m-0 text-[13px] font-bold text-apex-heading">No matching chats</p>
               <p className="mt-1 mb-0 text-[11.5px] text-apex-muted">
                 Try another search or join a gym group via QR code.
               </p>
+              {(search || folder !== "all") && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch("");
+                    setFolder("all");
+                  }}
+                  className="mt-3 rounded-full bg-[#111317] px-4 py-1.5 text-[12px] font-bold text-[rgb(var(--apex-primary))]"
+                >
+                  Clear filters
+                </button>
+              )}
             </div>
           ) : (
             filteredThreads.map((thread, idx) => {
@@ -285,8 +271,7 @@ export default function MemberMessagesView({
                     <div className="relative shrink-0">
                       <div
                         className={cn(
-                          "grid h-12 w-12 place-items-center text-[13px] font-black text-white shadow-xs",
-                          thread.kind === "group" ? "rounded-[16px]" : "rounded-full"
+                          "grid h-[52px] w-[52px] place-items-center rounded-full text-[14px] font-black text-white shadow-xs"
                         )}
                         style={{ background: thread.avatarTone }}
                       >
@@ -315,10 +300,13 @@ export default function MemberMessagesView({
                         </div>
 
                         <div className="flex shrink-0 items-center gap-1 text-[10.5px] font-semibold text-apex-muted tabular-nums">
-                          {isOut && (
-                            <CheckCheck className="h-3.5 w-3.5 text-[#3f6212] dark:text-apex-primary" />
-                          )}
-                          <span>{lastMsg?.time ?? ""}</span>
+                          {isOut &&
+                            (lastMsg?.status === "read" ? (
+                              <CheckCheck className="h-3.5 w-3.5 text-[#65a30d] dark:text-apex-primary" />
+                            ) : (
+                              <Check className="h-3.5 w-3.5" />
+                            ))}
+                          <span className={cn(thread.unreadCount > 0 && "text-[#4d7c0f] dark:text-apex-primary")}>{lastMsg?.time ?? ""}</span>
                         </div>
                       </div>
 
@@ -449,17 +437,13 @@ export default function MemberMessagesView({
 
       {/* Telegram / Instagram Message Canvas */}
       <div
-        className="flex flex-1 flex-col gap-2.5 rounded-[24px] border border-black/[0.05] bg-white/85 p-3 shadow-[0_1px_0_rgba(255,255,255,0.95)_inset,0_10px_24px_-8px_rgba(15,23,42,0.06)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.05]"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle at 82% 12%, rgb(var(--apex-primary) / 0.1), transparent 46%), radial-gradient(circle at 15% 88%, rgba(59, 130, 246, 0.06), transparent 48%)",
-        }}
+        className="flex flex-1 flex-col gap-1 rounded-[26px] bg-[#e9edf2]/70 p-3 dark:bg-white/[0.03]"
       >
         <div className="mx-auto mb-0.5 rounded-full bg-black/[0.045] px-2.5 py-0.5 text-[10px] font-semibold text-apex-muted dark:bg-white/10">
           Today · Encrypted Club Chat
         </div>
 
-        {activeThread.messages.map((m) => {
+        {activeThread.messages.map((m, mi, arr) => {
           if (m.sender === "system") {
             return (
               <div
@@ -473,13 +457,18 @@ export default function MemberMessagesView({
 
           const isMe = m.sender === "member";
           const isFocused = focusedMsgId === m.id;
+          const prevMsg = arr[mi - 1];
+          const nextMsg = arr[mi + 1];
+          const firstInRun = !prevMsg || prevMsg.sender !== m.sender || prevMsg.senderName !== m.senderName;
+          const lastInRun = !nextMsg || nextMsg.sender !== m.sender || nextMsg.senderName !== m.senderName;
 
           return (
             <div
               key={m.id}
               className={cn(
-                "flex max-w-[85%] flex-col gap-0.5",
-                isMe ? "self-end items-end" : "self-start items-start"
+                "flex max-w-[82%] flex-col gap-0.5",
+                isMe ? "self-end items-end" : "self-start items-start",
+                firstInRun && mi > 0 && "mt-2"
               )}
             >
               {/* Quick Reaction Bar (Instagram / Telegram Tap Action) */}
@@ -526,7 +515,7 @@ export default function MemberMessagesView({
 
               <div className={cn("flex items-end gap-1.5", isMe && "flex-row-reverse")}>
                 {/* Group incoming avatar */}
-                {!isMe && isGroup && (
+                {!isMe && isGroup && lastInRun && (
                   <div
                     className="mb-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#1f2937] text-[9px] font-black text-white"
                     title={m.senderName}
@@ -534,6 +523,7 @@ export default function MemberMessagesView({
                     {m.senderInitials ?? m.senderName.slice(0, 2).toUpperCase()}
                   </div>
                 )}
+                {!isMe && isGroup && !lastInRun && <div className="h-6 w-6 shrink-0" aria-hidden="true" />}
 
                 <div
                   onClick={() => handleBubbleTap(m)}
@@ -541,12 +531,12 @@ export default function MemberMessagesView({
                   className={cn(
                     "relative cursor-pointer rounded-[18px] px-3 py-2 text-[13px] leading-relaxed shadow-2xs select-none transition active:scale-[0.99]",
                     isMe
-                      ? "rounded-br-[5px] bg-[rgb(var(--apex-primary))] font-medium text-[rgb(var(--apex-on-primary))]"
-                      : "rounded-bl-[5px] bg-[#f1f3f5] text-apex-heading dark:bg-white/10"
+                      ? cn("bg-[rgb(var(--apex-primary))] font-medium text-[#111317]", lastInRun && "rounded-br-[5px]")
+                      : cn("bg-white text-apex-heading shadow-[0_1px_1px_rgba(16,24,40,0.06)] dark:bg-[#1e222b]", lastInRun && "rounded-bl-[5px]")
                   )}
                 >
                   {/* Group Sender Label */}
-                  {!isMe && isGroup && (
+                  {!isMe && isGroup && firstInRun && (
                     <p
                       className={cn(
                         "m-0 mb-0.5 text-[10.5px] font-extrabold",
@@ -609,21 +599,23 @@ export default function MemberMessagesView({
                 </div>
               </div>
 
-              <span
-                className={cn(
-                  "inline-flex items-center gap-1 px-1 text-[9.5px] font-medium text-apex-muted tabular-nums",
-                  (m.liked || m.reaction) && "mt-1.5",
-                  !isMe && isGroup && "ml-7"
-                )}
-              >
-                {m.time}
-                {isMe && (
-                  <CheckCheck
-                    className="h-3 w-3 text-[#3f6212] dark:text-apex-primary"
-                    strokeWidth={2.3}
-                  />
-                )}
-              </span>
+              {lastInRun && (
+                <span
+                  className={cn(
+                    "inline-flex items-center gap-1 px-1 text-[9.5px] font-medium text-apex-muted tabular-nums",
+                    (m.liked || m.reaction) && "mt-1.5",
+                    !isMe && isGroup && "ml-7"
+                  )}
+                >
+                  {m.time}
+                  {isMe &&
+                    (m.status === "read" ? (
+                      <CheckCheck className="h-3 w-3 text-[#65a30d] dark:text-apex-primary" strokeWidth={2.3} />
+                    ) : (
+                      <Check className="h-3 w-3" strokeWidth={2.3} />
+                    ))}
+                </span>
+              )}
             </div>
           );
         })}
@@ -635,7 +627,7 @@ export default function MemberMessagesView({
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 4 }}
-              className="flex items-center gap-1.5 self-start rounded-[18px] rounded-bl-[5px] bg-[#f1f3f5] px-3.5 py-2.5 dark:bg-white/10"
+              className="flex items-center gap-1.5 self-start rounded-[18px] rounded-bl-[5px] bg-white px-3.5 py-2.5 shadow-[0_1px_1px_rgba(16,24,40,0.06)] dark:bg-[#1e222b]"
             >
               {[0, 1, 2].map((dot) => (
                 <motion.span
@@ -748,7 +740,7 @@ export default function MemberMessagesView({
       {/* Instagram + Telegram Floating Pill Composer */}
       <form
         onSubmit={submitDraft}
-        className="mt-2 flex items-center gap-1.5 rounded-full border border-black/[0.06] bg-white/90 p-1.5 shadow-[0_1px_0_rgba(255,255,255,0.95)_inset,0_8px_20px_-6px_rgba(15,23,42,0.1)] backdrop-blur-xl dark:border-white/15 dark:bg-[#1c1c1e]/90"
+        className="mt-2 flex items-center gap-1.5 rounded-full bg-white p-1.5 shadow-[0_1px_2px_rgba(16,24,40,0.06),0_10px_24px_-12px_rgba(16,24,40,0.2)] dark:bg-[#1b1f26] dark:shadow-none"
       >
         <button
           type="button"
@@ -776,6 +768,7 @@ export default function MemberMessagesView({
           <button
             type="submit"
             aria-label="Send message"
+            disabled={!draft.trim()}
             className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[rgb(var(--apex-primary))] text-[rgb(var(--apex-on-primary))] shadow-sm transition active:scale-95"
           >
             <Send className="h-4 w-4" />

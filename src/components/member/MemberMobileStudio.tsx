@@ -1133,7 +1133,7 @@ function MemberMobileStudioInner() {
                               avatarId={avatarId}
                               customPhotoUrl={customPhotoUrl}
                               initials={initials}
-                              size="xs"
+                              size="sm"
                             />
                             {activeSessionStart !== null && (
                               <span

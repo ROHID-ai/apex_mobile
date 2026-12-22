@@ -161,7 +161,7 @@ export default function MemberNotificationsView({
       {/* iOS + Telegram Header Row */}
       <div className="flex items-center justify-between gap-2 px-0.5">
         <div className="flex items-center gap-2">
-          <h2 className="m-0 text-[22px] font-extrabold tracking-tight">
+          <h2 className="m-0 text-[26px] font-extrabold tracking-[-0.04em]">
             Notifications
           </h2>
           {unreadCount > 0 && (
@@ -170,7 +170,7 @@ export default function MemberNotificationsView({
               initial={{ scale: 0.75 }}
               animate={{ scale: 1 }}
               transition={{ type: "spring", stiffness: 520, damping: 24 }}
-              className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#007AFF] px-1.5 text-[11px] font-extrabold text-white shadow-xs tabular-nums"
+              className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[rgb(var(--apex-primary))] px-1.5 text-[11px] font-extrabold text-[#111317] tabular-nums"
             >
               {unreadCount}
             </motion.span>
@@ -184,10 +184,10 @@ export default function MemberNotificationsView({
             aria-label={isMuted ? "Unmute alerts" : "Mute alerts"}
             title={isMuted ? "Alerts muted" : "Mute non-urgent alerts"}
             className={cn(
-              "inline-flex h-8 w-8 items-center justify-center rounded-full border transition active:scale-90",
+              "inline-flex h-9 w-9 items-center justify-center rounded-full border transition active:scale-90",
               isMuted
                 ? "border-amber-500/35 bg-amber-500/12 text-amber-600 dark:text-amber-300"
-                : "border-black/[0.06] bg-white/85 text-slate-600 shadow-2xs dark:border-white/10 dark:bg-white/[0.06] dark:text-white/75"
+                : "border-transparent bg-white text-slate-700 shadow-[0_1px_2px_rgba(16,24,40,0.06)] dark:border-white/10 dark:bg-white/[0.06] dark:text-white/75"
             )}
           >
             {isMuted ? (
@@ -202,7 +202,7 @@ export default function MemberNotificationsView({
               type="button"
               whileTap={{ scale: 0.94 }}
               onClick={onMarkAllRead}
-              className="inline-flex items-center gap-1 rounded-full bg-[#007AFF] px-3 py-1.5 text-[11.5px] font-bold text-white shadow-[0_4px_12px_rgba(0,122,255,0.28)] transition hover:brightness-105"
+              className="inline-flex items-center gap-1 rounded-full bg-[#111317] px-3.5 py-2 text-[11.5px] font-bold text-[rgb(var(--apex-primary))] shadow-[0_6px_16px_-6px_rgba(17,19,23,0.5)] transition hover:brightness-110 dark:bg-[rgb(var(--apex-primary))] dark:text-[#111317]"
             >
               <CheckCheck className="h-3.5 w-3.5" strokeWidth={2.4} />
               <span>Read all</span>
@@ -212,7 +212,7 @@ export default function MemberNotificationsView({
       </div>
 
       {/* Telegram Segmented Filter Strip */}
-      <div className="flex items-center gap-1 overflow-x-auto rounded-2xl border border-black/[0.05] bg-[#e9edf4]/85 p-1 no-scrollbar dark:border-white/10 dark:bg-white/[0.06]">
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
         {filterTabs.map((tab) => {
           const active = filter === tab.id;
           return (
@@ -221,17 +221,17 @@ export default function MemberNotificationsView({
               type="button"
               onClick={() => setFilter(tab.id)}
               className={cn(
-                "relative flex flex-1 shrink-0 items-center justify-center gap-1 rounded-xl px-2.5 py-1.5 text-[11.5px] font-bold transition",
+                "relative flex shrink-0 items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-[12px] font-bold transition",
                 active
-                  ? "text-[#0f172a] dark:text-white"
-                  : "text-slate-500 hover:text-slate-800 dark:text-white/60 dark:hover:text-white"
+                  ? "text-white dark:text-[#111317]"
+                  : "bg-white text-slate-600 shadow-[0_1px_2px_rgba(16,24,40,0.06)] hover:text-slate-900 dark:bg-white/[0.06] dark:text-white/65 dark:shadow-none dark:hover:text-white"
               )}
             >
               {active && (
                 <motion.span
                   layoutId="notif-filter-pill"
                   transition={{ type: "spring", stiffness: 460, damping: 32 }}
-                  className="absolute inset-0 rounded-xl bg-white shadow-xs dark:bg-[#1e293b]"
+                  className="absolute inset-0 rounded-full bg-[#111317] dark:bg-[rgb(var(--apex-primary))]"
                 />
               )}
               <span className="relative z-10">{tab.label}</span>
@@ -240,9 +240,9 @@ export default function MemberNotificationsView({
                   className={cn(
                     "relative z-10 rounded-full px-1.5 py-[1px] text-[9.5px] font-extrabold tabular-nums",
                     tab.id === "unread"
-                      ? "bg-[#007AFF] text-white"
+                      ? "bg-[rgb(var(--apex-primary))] text-[#111317]"
                       : active
-                        ? "bg-black/[0.06] text-slate-700 dark:bg-white/12 dark:text-white/90"
+                        ? "bg-white/20 text-white dark:bg-black/10 dark:text-[#111317]"
                         : "bg-black/[0.05] text-slate-500 dark:bg-white/10 dark:text-white/60"
                   )}
                 >
@@ -261,7 +261,7 @@ export default function MemberNotificationsView({
           animate={{ opacity: 1, scale: 1 }}
           className="flex flex-col items-center justify-center gap-2 rounded-[22px] border border-black/[0.05] bg-white/90 px-6 py-10 text-center shadow-xs dark:border-white/10 dark:bg-white/[0.05]"
         >
-          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-[#007AFF]/10 text-[#007AFF] dark:bg-[#38bdf8]/15 dark:text-[#38bdf8]">
+          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-[#e9f9d0] text-[#4d7c0f] dark:bg-[rgb(var(--apex-primary))]/15 dark:text-[rgb(var(--apex-primary))]">
             <CheckCheck className="h-6 w-6" strokeWidth={2.2} />
           </div>
           <p className="m-0 text-sm font-extrabold tracking-tight">All Caught Up</p>
@@ -274,7 +274,7 @@ export default function MemberNotificationsView({
             <button
               type="button"
               onClick={() => setFilter("all")}
-              className="mt-1 rounded-full bg-[#007AFF]/12 px-3.5 py-1.5 text-xs font-bold text-[#007AFF] dark:bg-[#38bdf8]/15 dark:text-[#7dd3fc]"
+              className="mt-1 rounded-full bg-[#111317] px-3.5 py-1.5 text-xs font-bold text-[rgb(var(--apex-primary))]"
             >
               Show all alerts
             </button>
@@ -285,7 +285,7 @@ export default function MemberNotificationsView({
           {grouped.map((group) => (
             <section key={group.label} className="flex flex-col gap-2">
               <div className="flex items-center justify-between px-1">
-                <h3 className="m-0 text-[11px] font-extrabold uppercase tracking-[0.12em] text-slate-400 dark:text-white/45">
+                <h3 className="m-0 text-[12px] font-extrabold tracking-tight text-slate-500 dark:text-white/45">
                   {group.label}
                 </h3>
                 <span className="text-[10.5px] font-semibold text-slate-400 tabular-nums dark:text-white/40">
@@ -310,14 +310,17 @@ export default function MemberNotificationsView({
                         exit={reduceMotion ? undefined : { opacity: 0, x: -32, scale: 0.96 }}
                         transition={{ duration: 0.24, ease: APPLE_EASE }}
                         className={cn(
-                          "group relative overflow-hidden rounded-[20px] border transition-colors",
+                          "group relative overflow-hidden rounded-[22px] border-0 transition-colors",
                           isSelected
-                            ? "border-[#007AFF]/45 bg-[#f0f7ff] shadow-[0_10px_24px_-12px_rgba(0,122,255,0.28)] dark:border-[#38bdf8]/45 dark:bg-[#13233b]"
+                            ? "bg-[#f3f9e6] ring-2 ring-[rgb(var(--apex-primary))] dark:bg-[#1c2410]"
                             : !item.read
-                              ? "border-[#007AFF]/25 bg-white shadow-[0_8px_22px_-12px_rgba(0,122,255,0.22)] dark:border-[#38bdf8]/30 dark:bg-[#111c2d]"
-                              : "border-black/[0.06] bg-white/88 shadow-2xs dark:border-white/10 dark:bg-white/[0.045]"
+                              ? "bg-white shadow-[0_1px_2px_rgba(16,24,40,0.05),0_12px_26px_-14px_rgba(16,24,40,0.2)] dark:bg-[#171b22]"
+                              : "bg-white/70 shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:bg-white/[0.04]"
                         )}
                       >
+                        {!item.read && (
+                          <span aria-hidden="true" className="absolute top-4 bottom-4 left-0 w-1 rounded-r-full bg-[rgb(var(--apex-primary))]" />
+                        )}
                         <button
                           type="button"
                           onClick={() => handleCardTap(item)}
@@ -326,13 +329,13 @@ export default function MemberNotificationsView({
                           {/* Telegram Avatar + Apple Channel Corner Badge */}
                           <div className="relative shrink-0">
                             <div
-                              className="grid h-10 w-10 place-items-center rounded-[14px] text-xs font-extrabold tracking-tight text-white shadow-xs"
+                              className="grid h-11 w-11 place-items-center rounded-full text-xs font-extrabold tracking-tight text-white shadow-xs"
                               style={{ background: ch.avatarBg }}
                             >
                               {getSenderInitials(item.senderName)}
                             </div>
                             <span
-                              className="absolute -right-1 -bottom-1 grid h-[18px] w-[18px] place-items-center rounded-[6px] text-white ring-2 ring-white dark:ring-[#111c2d]"
+                              className="absolute -right-0.5 -bottom-0.5 grid h-[19px] w-[19px] place-items-center rounded-full text-white ring-2 ring-white dark:ring-[#171b22]"
                               style={{ background: ch.badgeBg }}
                             >
                               <ChannelIcon className="h-2.5 w-2.5" strokeWidth={2.5} />
@@ -346,17 +349,17 @@ export default function MemberNotificationsView({
                                 {!item.read && (
                                   <span
                                     aria-label="Unread"
-                                    className="h-2 w-2 shrink-0 rounded-full bg-[#007AFF] shadow-[0_0_8px_rgba(0,122,255,0.55)]"
+                                    className="h-2 w-2 shrink-0 rounded-full bg-[#84cc16]"
                                   />
                                 )}
-                                <strong className="truncate text-[13.5px] font-bold tracking-tight text-[#0f172a] dark:text-white">
+                                <strong className="truncate text-[14px] font-extrabold tracking-tight text-[#0f172a] dark:text-white">
                                   {item.title}
                                 </strong>
                               </div>
                               <div className="flex shrink-0 items-center gap-1 pt-0.5 text-[10.5px] font-semibold text-slate-400 tabular-nums dark:text-white/45">
                                 <time>{formatSmartTime(item.createdAt, renderNow)}</time>
                                 {item.read ? (
-                                  <CheckCheck className="h-3.5 w-3.5 text-[#007AFF] dark:text-[#38bdf8]" strokeWidth={2.3} />
+                                  <CheckCheck className="h-3.5 w-3.5 text-[#65a30d] dark:text-[rgb(var(--apex-primary))]" strokeWidth={2.3} />
                                 ) : (
                                   <Check className="h-3 w-3 text-slate-400" strokeWidth={2.3} />
                                 )}
@@ -461,7 +464,7 @@ export default function MemberNotificationsView({
 
                     {/* Tag + Timestamp Pill */}
                     <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full bg-black/[0.045] px-2.5 py-0.5 text-[10px] font-bold text-slate-500 dark:bg-white/10 dark:text-white/65">
-                      <span className="text-[#007AFF] dark:text-[#38bdf8]">
+                      <span className="text-[#4d7c0f] dark:text-[rgb(var(--apex-primary))]">
                         {item.tag ?? ch.label}
                       </span>
                       <span>·</span>
@@ -492,7 +495,7 @@ export default function MemberNotificationsView({
                             setSelectedId(null);
                             onNavigateAction(target);
                           }}
-                          className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#007AFF] py-2.5 text-[12.5px] font-extrabold text-white shadow-[0_6px_16px_rgba(0,122,255,0.3)] transition hover:brightness-105 active:scale-[0.97]"
+                          className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#111317] py-2.5 text-[12.5px] font-extrabold text-[rgb(var(--apex-primary))] shadow-[0_8px_18px_-8px_rgba(17,19,23,0.6)] transition hover:brightness-105 active:scale-[0.97]"
                         >
                           <span>{item.actionLabel ?? "Open"}</span>
                           <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.5} />

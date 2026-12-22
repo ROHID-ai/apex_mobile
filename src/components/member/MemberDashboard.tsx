@@ -285,163 +285,158 @@ export default function MemberDashboard({
         </motion.button>
       </div>
 
-      {/* Row 3: Daily Activity / This Week / Today's Focus as one layered sheet */}
+      {/* Row 3: Progress / Week / Focus — clean stacked cards */}
       <motion.section
         initial={reduceMotion ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.24, duration: 0.4, ease: appleEase }}
-        className="relative shrink-0 overflow-hidden rounded-[36px] border border-black/[0.06] bg-white text-[var(--md-text)] shadow-[0_10px_24px_-12px_rgba(15,23,42,0.14)] dark:border-white/10 dark:bg-[#12151d]"
+        className="flex flex-col gap-3 text-[var(--md-text)]"
       >
-        {/* Blob header */}
-        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-40 overflow-hidden rounded-br-[72px] bg-[#ecfccb] dark:bg-[#1b2112]">
-          <span className="absolute -top-8 left-[44%] h-24 w-24 rounded-full bg-[#111317] dark:bg-white/15" />
-          <span className="absolute -top-5 -right-6 h-24 w-24 rounded-full bg-[rgb(var(--apex-primary))]" />
-          <span className="absolute top-[4.5rem] right-3 h-7 w-7 rounded-full bg-[#65a30d]" />
-        </div>
-
-        {/* Daily Activity title card with overlapping ring badge and stat bubbles */}
-        <div className="relative px-4 pt-[5.5rem]">
-          <div
-            className="absolute top-14 left-9 z-10 grid h-16 w-16 place-items-center rounded-full bg-white text-[#111317] shadow-sm dark:bg-[#12151d] dark:text-white"
-            role="img"
-            aria-label={`Activity ${activityPct}%`}
-          >
-            <svg className="absolute inset-1 -rotate-90" viewBox="0 0 84 84" aria-hidden="true">
-              <circle cx="42" cy="42" r={ringRadius} fill="none" stroke="currentColor" strokeWidth="9" className="opacity-10" />
-              <motion.circle
-                cx="42"
-                cy="42"
-                r={ringRadius}
-                fill="none"
-                stroke="rgb(var(--apex-primary))"
-                strokeWidth="9"
-                strokeLinecap="round"
-                strokeDasharray={ringCircumference}
-                initial={reduceMotion ? false : { strokeDashoffset: ringCircumference }}
-                animate={{ strokeDashoffset: ringDashOffset }}
-                transition={{ duration: 0.85, ease: appleEase }}
-              />
-            </svg>
-            <strong className="text-[13px] font-extrabold tabular-nums">{activityPct}%</strong>
+        {/* Today's progress */}
+        <div className="rounded-[24px] bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_12px_28px_-16px_rgba(16,24,40,0.16)] dark:bg-[#14171c] dark:shadow-none dark:ring-1 dark:ring-white/[0.06]">
+          <div className="flex items-center justify-between">
+            <p className="m-0 text-[15px] font-extrabold tracking-tight">Today&apos;s progress</p>
+            <span className="rounded-full bg-[#e9f9d0] px-2.5 py-1 text-[10.5px] font-bold text-[#3f6a0a] dark:bg-[rgb(var(--apex-primary))]/15 dark:text-[rgb(var(--apex-primary))]">
+              {streakDays}-day streak
+            </span>
           </div>
 
-          <div className="rounded-[28px] bg-[#111317] px-6 pt-10 pb-9 text-white dark:bg-[#242a35]">
-            <p className="m-0 text-lg font-extrabold tracking-tight">Daily Activity</p>
-            <p className="m-0 mt-1 text-[11px] font-semibold text-white/60">Live Progress</p>
+          <div className="mt-3.5 flex items-center gap-4">
+            <div className="relative grid h-[76px] w-[76px] shrink-0 place-items-center" role="img" aria-label={`Activity ${activityPct}%`}>
+              <svg className="absolute inset-0 h-full w-full -rotate-90" viewBox="0 0 84 84" aria-hidden="true">
+                <circle cx="42" cy="42" r={ringRadius} fill="none" stroke="currentColor" strokeWidth="8" className="opacity-[0.08]" />
+                <motion.circle
+                  cx="42"
+                  cy="42"
+                  r={ringRadius}
+                  fill="none"
+                  stroke="#84cc16"
+                  strokeWidth="8"
+                  strokeLinecap="round"
+                  strokeDasharray={ringCircumference}
+                  initial={reduceMotion ? false : { strokeDashoffset: ringCircumference }}
+                  animate={{ strokeDashoffset: ringDashOffset }}
+                  transition={{ duration: 0.85, ease: appleEase }}
+                />
+              </svg>
+              <strong className="text-[17px] font-extrabold tracking-tight tabular-nums">{activityPct}%</strong>
+            </div>
+            <div className="min-w-0">
+              <p className="m-0 text-[26px] leading-none font-extrabold tracking-[-0.04em] tabular-nums">
+                {workoutsDone}
+                <span className="text-[15px] font-bold text-[var(--md-muted)]"> / {workoutsGoal} workouts</span>
+              </p>
+              <p className="m-0 mt-1.5 text-[12px] font-medium text-[var(--md-muted)]">
+                {workoutsDone >= workoutsGoal ? "Weekly goal reached 🎉" : `${workoutsGoal - workoutsDone} more to hit your weekly goal`}
+              </p>
+            </div>
           </div>
 
-          <div className="relative -mt-6 flex justify-end gap-1.5 pr-3">
+          <div className="mt-4 grid grid-cols-3 gap-2">
             {[
-              { label: "Workouts", value: `${workoutsDone}/${workoutsGoal}`, icon: Dumbbell, onClick: () => onNavigate("my-workout") },
-              { label: "Water (tap +1)", value: `${waterGlasses}/8`, icon: Droplets, onClick: () => setWaterGlasses((w) => (w >= 8 ? 1 : w + 1)) },
-              { label: "Steps (goal 10k)", value: "7.4k", icon: Footprints },
-            ].map(({ label, value, icon: Icon, onClick }) => (
+              { label: "Workouts", value: `${workoutsDone}/${workoutsGoal}`, pct: (workoutsDone / workoutsGoal) * 100, icon: Dumbbell, onClick: () => onNavigate("my-workout") },
+              { label: "Water", value: `${waterGlasses}/8`, pct: (waterGlasses / 8) * 100, icon: Droplets, onClick: () => setWaterGlasses((w) => (w >= 8 ? 1 : w + 1)) },
+              { label: "Steps", value: "7.4k", pct: 74, icon: Footprints },
+            ].map(({ label, value, pct, icon: Icon, onClick }) => (
               <button
                 key={label}
                 type="button"
                 onClick={onClick}
                 disabled={!onClick}
                 aria-label={`${label}: ${value}`}
-                className="flex h-14 w-14 flex-col items-center justify-center gap-0.5 rounded-full border-4 border-white bg-[rgb(var(--apex-primary))] p-0 text-[#111317] transition active:scale-95 dark:border-[#12151d]"
+                className="flex flex-col items-start gap-2 rounded-[18px] border-0 bg-[#f4f6f9] p-3 text-left transition active:scale-[0.97] dark:bg-white/[0.05]"
               >
-                <Icon className="h-3.5 w-3.5" strokeWidth={2.3} />
-                <span className="text-[10px] font-extrabold tabular-nums">{value}</span>
+                <span className="grid h-7 w-7 place-items-center rounded-full bg-white text-[#4d7c0f] shadow-xs dark:bg-white/10 dark:text-[rgb(var(--apex-primary))]">
+                  <Icon className="h-3.5 w-3.5" strokeWidth={2.3} />
+                </span>
+                <span className="text-[17px] leading-none font-extrabold tracking-tight tabular-nums">{value}</span>
+                <span className="text-[10.5px] font-semibold text-[var(--md-muted)]">{label}</span>
+                <span className="h-1 w-full overflow-hidden rounded-full bg-black/[0.07] dark:bg-white/10">
+                  <span className="block h-full rounded-full bg-[#84cc16]" style={{ width: `${Math.min(100, pct)}%` }} />
+                </span>
               </button>
             ))}
           </div>
         </div>
 
-        {/* This Week, curving into the bottom panel */}
-        <div className="bg-[#111317] dark:bg-[#242a35]">
-          <div className="rounded-br-[40px] bg-white px-3 pt-4 pb-5 dark:bg-[#12151d]">
-            <div className="mb-3 flex items-center justify-between gap-2 px-2">
-              <p className="m-0 text-sm font-bold tracking-tight">This Week</p>
-              <span className="text-[11px] font-bold text-[var(--md-muted)] tabular-nums">
-                {weekCompletedCount} / 7 days
-              </span>
-            </div>
-            <div className="md-week-row">
-              {weekDays.map((day, idx) => {
-                const barHeights = [68, 84, 92, 62, 78, 45, 58];
-                const barH = day.completed ? barHeights[idx % barHeights.length] : day.isToday ? 74 : 26;
-                return (
-                  <div
-                    key={day.iso}
-                    className={cn("md-week-day", day.isToday && "is-today", day.completed && "is-done")}
-                  >
-                    <div className="flex h-7 w-2.5 items-end overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/10">
-                      <div
-                        className={cn(
-                          "w-full rounded-full transition-all duration-500",
-                          day.completed || day.isToday ? "bg-[rgb(var(--apex-primary))]" : "bg-black/15 dark:bg-white/20"
-                        )}
-                        style={{ height: `${barH}%` }}
-                      />
-                    </div>
-                    <span className="text-[10px] font-semibold text-[var(--md-muted)]">{day.label}</span>
-                    <span className="text-sm font-extrabold tracking-tight tabular-nums">{day.dayNum}</span>
-                    <span className="md-week-mark" aria-hidden="true">
-                      {day.completed || day.isToday ? (
-                        <Check className="h-3 w-3" strokeWidth={3} />
-                      ) : (
-                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--md-muted)]/50" />
-                      )}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
+        {/* This week */}
+        <div className="rounded-[24px] bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_12px_28px_-16px_rgba(16,24,40,0.16)] dark:bg-[#14171c] dark:shadow-none dark:ring-1 dark:ring-white/[0.06]">
+          <div className="mb-3.5 flex items-center justify-between">
+            <p className="m-0 text-[15px] font-extrabold tracking-tight">This week</p>
+            <span className="text-[12px] font-bold text-[#3f8a1a] tabular-nums dark:text-[rgb(var(--apex-primary))]">
+              {weekCompletedCount} / 7 days
+            </span>
+          </div>
+          <div className="grid grid-cols-7 gap-1">
+            {weekDays.map((day) => (
+              <div key={day.iso} className="flex flex-col items-center gap-1.5">
+                <span className="text-[10px] font-semibold text-[var(--md-muted)]">{day.label}</span>
+                <span
+                  className={cn(
+                    "grid h-9 w-9 place-items-center rounded-full text-[13px] font-extrabold tabular-nums",
+                    day.completed
+                      ? "bg-[rgb(var(--apex-primary))] text-[#111317]"
+                      : day.isToday
+                        ? "bg-[#111317] text-white dark:bg-white dark:text-[#111317]"
+                        : "bg-[#f1f3f6] text-[var(--md-muted)] dark:bg-white/[0.06]"
+                  )}
+                >
+                  {day.completed ? <Check className="h-4 w-4" strokeWidth={3} /> : day.dayNum}
+                </span>
+              </div>
+            ))}
           </div>
         </div>
 
-        {/* Today's Focus panel */}
-        <div className="bg-white dark:bg-[#12151d]">
-          <div className="rounded-tl-[40px] bg-[#111317] p-5 dark:bg-[#242a35]">
-            <div className="mb-3 flex items-center justify-between px-1 text-white">
-              <p className="m-0 text-sm font-bold tracking-tight">Today&apos;s Focus</p>
-              <span className="text-[11px] font-bold text-[rgb(var(--apex-primary))] tabular-nums">
-                {Object.values(focusDone).filter(Boolean).length} / 3 done
-              </span>
-            </div>
-            <ul className="m-0 flex list-none flex-col gap-3 p-0">
-              {[
-                { key: "workout", label: `Today: ${todayWorkout.title} Workout`, icon: Dumbbell, action: () => handleOpenWorkout(todayWorkout.id) },
-                { key: "hydrated", label: "Stay Hydrated (8 glasses)", icon: Droplets, action: () => setWaterGlasses(8) },
-                { key: "diet", label: "Follow Diet Plan", icon: Utensils, action: () => onNavigate("my-diet") },
-              ].map((item) => {
-                const done = !!focusDone[item.key];
-                const Icon = done ? Check : item.icon;
-                return (
-                  <li key={item.key} className="flex items-center gap-2 rounded-full bg-white py-1.5 pr-2 pl-1.5 text-[#111317]">
-                    <button
-                      type="button"
-                      onClick={() => toggleFocus(item.key)}
-                      aria-pressed={done}
-                      className="flex min-w-0 flex-1 items-center gap-3 bg-transparent p-0 text-left text-xs font-extrabold"
-                    >
-                      <span
-                        className={cn(
-                          "grid h-9 w-9 shrink-0 place-items-center rounded-full",
-                          done ? "bg-[rgb(var(--apex-primary))]" : "bg-[#ecfccb]"
-                        )}
-                      >
-                        <Icon className="h-4 w-4" strokeWidth={2.4} />
-                      </span>
-                      <span className={cn("truncate", done && "text-black/45 line-through")}>{item.label}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={item.action}
-                      aria-label={`Open ${item.label}`}
-                      className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-black/[0.05] p-0 text-[#111317] active:scale-95"
-                    >
-                      <ChevronRight className="h-3.5 w-3.5" strokeWidth={2.6} />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+        {/* Today's focus */}
+        <div className="rounded-[24px] bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_12px_28px_-16px_rgba(16,24,40,0.16)] dark:bg-[#14171c] dark:shadow-none dark:ring-1 dark:ring-white/[0.06]">
+          <div className="mb-1 flex items-center justify-between">
+            <p className="m-0 text-[15px] font-extrabold tracking-tight">Today&apos;s focus</p>
+            <span className="text-[12px] font-bold text-[var(--md-muted)] tabular-nums">
+              {Object.values(focusDone).filter(Boolean).length} of 3 done
+            </span>
           </div>
+          <ul className="m-0 flex list-none flex-col p-0">
+            {[
+              { key: "workout", label: `${todayWorkout.title} workout`, sub: "Today's plan", icon: Dumbbell, action: () => handleOpenWorkout(todayWorkout.id) },
+              { key: "hydrated", label: "Stay hydrated", sub: "8 glasses of water", icon: Droplets, action: () => setWaterGlasses(8) },
+              { key: "diet", label: "Follow diet plan", sub: "Meals for today", icon: Utensils, action: () => onNavigate("my-diet") },
+            ].map((item, i) => {
+              const done = !!focusDone[item.key];
+              const Icon = item.icon;
+              return (
+                <li key={item.key} className={cn("flex items-center gap-3 py-3", i > 0 && "border-t border-black/[0.06] dark:border-white/[0.07]")}>
+                  <button
+                    type="button"
+                    onClick={() => toggleFocus(item.key)}
+                    aria-pressed={done}
+                    aria-label={`Mark ${item.label} ${done ? "not done" : "done"}`}
+                    className={cn(
+                      "grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 p-0 transition",
+                      done ? "border-[#84cc16] bg-[#84cc16] text-[#111317]" : "border-black/15 bg-transparent text-transparent dark:border-white/25"
+                    )}
+                  >
+                    <Check className="h-3.5 w-3.5" strokeWidth={3.4} />
+                  </button>
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[12px] bg-[#f1f7e6] text-[#4d7c0f] dark:bg-white/[0.06] dark:text-[rgb(var(--apex-primary))]">
+                    <Icon className="h-4 w-4" strokeWidth={2.2} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className={cn("block truncate text-[13.5px] font-bold", done && "text-[var(--md-muted)] line-through")}>{item.label}</span>
+                    <span className="block truncate text-[11px] font-medium text-[var(--md-muted)]">{item.sub}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={item.action}
+                    aria-label={`Open ${item.label}`}
+                    className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#f1f3f6] p-0 text-[var(--md-text)] active:scale-95 dark:bg-white/[0.07]"
+                  >
+                    <ChevronRight className="h-4 w-4" strokeWidth={2.4} />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </motion.section>
 

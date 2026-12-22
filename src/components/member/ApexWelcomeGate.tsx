@@ -39,9 +39,8 @@ interface ApexWelcomeGateProps {
 
 const smoothEase = [0.22, 1, 0.36, 1] as const;
 const BG_PHOTOS = [
-  { src: "/member/bg/bodybuilder-bw.jpg", position: "50% 15%" },
-  { src: "/member/bg/deadlift-dark.jpg", position: "58% 50%" },
-  { src: "/member/bg/abs-studio.jpg", position: "50% 30%" },
+  { src: "/member/bg/bodybuilder-studio.jpg", position: "50% 30%" },
+  { src: "/member/bg/bodybuilder-bw.jpg", position: "50% 18%" },
   { src: "/member/welcome-hero.jpg", position: "50% 0%" },
 ];
 const RETURNING_KEY = "apex-returning-member";
