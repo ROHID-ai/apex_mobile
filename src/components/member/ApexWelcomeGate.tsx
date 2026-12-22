@@ -1,16 +1,18 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
+  Check,
   ChevronLeft,
   ChevronRight,
   Eye,
+  Fingerprint,
+  Lock,
   EyeOff,
   Loader2,
   ScanFace,
-  ShieldCheck,
-  Smartphone,
+  User,
 } from "lucide-react";
 import {
   AnimatePresence,
@@ -21,7 +23,8 @@ import {
   type PanInfo,
 } from "framer-motion";
 import { cn } from "@/lib/cn";
-import { MemberAvatarCoin, type MemberAvatarId } from "@/components/member/MemberAvatarCoin";
+import styles from "./ApexWelcomeGate.module.css";
+import type { MemberAvatarId } from "@/components/member/MemberAvatarCoin";
 
 interface ApexWelcomeGateProps {
   open: boolean;
@@ -35,39 +38,370 @@ interface ApexWelcomeGateProps {
 }
 
 const smoothEase = [0.22, 1, 0.36, 1] as const;
+const BG_PHOTOS = [
+  { src: "/member/bg/bodybuilder-bw.jpg", position: "50% 15%" },
+  { src: "/member/bg/deadlift-dark.jpg", position: "58% 50%" },
+  { src: "/member/bg/abs-studio.jpg", position: "50% 30%" },
+  { src: "/member/welcome-hero.jpg", position: "50% 0%" },
+];
+const RETURNING_KEY = "apex-returning-member";
+
+function AuthBrand() {
+  return (
+    <div className={styles.brand}>
+      <svg className={styles.mark} viewBox="90 120 1150 970" aria-hidden="true">
+        <line x1="715" y1="320" x2="290" y2="882" stroke="#fff" strokeWidth="360" strokeLinecap="round" />
+        <path d="M850 525Q915 465 985 530L1195 850Q1245 945 1180 1012Q1110 1078 1000 1066Q918 1056 878 985L740 762Q712 718 740 680Z" fill="#034dff" />
+      </svg>
+      <span className={styles.wordmark}>apex<span>®</span></span>
+      <p>Your fitness. Connected.</p>
+    </div>
+  );
+}
+
+/* Returning member sign-in */
+function LoginSheet({
+  username,
+  savedId,
+  onBack,
+  onSignUp,
+  onSuccess,
+}: {
+  username: string;
+  savedId: string | null;
+  onBack: () => void;
+  onSignUp: () => void;
+  onSuccess: (id: string) => void;
+}) {
+  const reduceMotion = useReducedMotion();
+  const [user, setUser] = useState(username);
+  const [pin, setPin] = useState("2026");
+  const [busy, setBusy] = useState(false);
+  const [scan, setScan] = useState<"idle" | "scanning" | "ok">("idle");
+  const [method, setMethod] = useState<"face" | "finger">("face");
+  // Returning member: no ID needed, just unlock (Face ID / fingerprint / PIN)
+  const [locked, setLocked] = useState(Boolean(savedId));
+  const [usePin, setUsePin] = useState(false);
+  const memberId = locked && savedId ? savedId : user.trim();
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (busy || scan !== "idle" || !memberId || pin.length < 4) return;
+    setBusy(true);
+    window.setTimeout(() => onSuccess(memberId), 520);
+  };
+
+  const startScan = (m: "face" | "finger") => {
+    if (busy || scan !== "idle") return;
+    setMethod(m);
+    setScan("scanning");
+    window.setTimeout(() => setScan("ok"), 1500);
+    window.setTimeout(() => onSuccess(memberId || username), 2000);
+  };
+
+  const row =
+    "auth-input-row flex items-center gap-3 text-[#12163a]";
+  const input =
+    "min-w-0 flex-1 border-0 bg-transparent text-[13px] font-medium text-[#12163a] outline-none placeholder:text-[#12163a]/45";
+
+  return (
+    <motion.div
+      initial={reduceMotion ? false : { opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={reduceMotion ? undefined : { opacity: 0, y: 16 }}
+      transition={{ duration: 0.3, ease: smoothEase }}
+      className={cn(styles.screen, styles.login, "auth-login absolute inset-0 z-10")}
+    >
+      
+      <button
+        type="button"
+        onClick={onBack}
+        className="auth-back active:scale-95"
+      >
+        <ChevronLeft className="h-3.5 w-3.5" strokeWidth={2.4} />
+        Back
+      </button>
+
+      <AuthBrand />
+      <form onSubmit={submit} className="auth-login-form relative z-10 flex flex-col items-center px-8">
+        <h1 className="m-0 text-[26px] font-extrabold tracking-tight text-[#12163a]">Welcome back</h1>
+        <p className="mt-2 mb-0 max-w-[200px] text-center text-[12.5px] leading-snug font-medium text-[#12163a]/80">
+          {locked ? "Unlock to continue." : "Sign in to keep moving forward."}
+        </p>
+
+        <div className="mt-9 flex w-full flex-col gap-5">
+          {locked ? (
+            <div className={row}>
+              <User className="h-4 w-4 shrink-0" />
+              <span className="flex-1 text-[15px] font-semibold text-white">{savedId}</span>
+            </div>
+          ) : (
+          <label className={row}>
+            <User className="h-4 w-4 shrink-0" />
+            <input className={input} value={user} onChange={(e) => setUser(e.target.value)} placeholder="Username" autoComplete="username" aria-label="Username" />
+          </label>
+          )}
+          {(!locked || usePin) && (
+          <label className={row}>
+            <Lock className="h-4 w-4 shrink-0" />
+            <input className={input} type="password" inputMode="numeric" maxLength={4} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} placeholder="4-digit PIN" autoComplete="current-password" aria-label="Member PIN" />
+          </label>
+          )}
+        </div>
+
+        <button type="button" onClick={() => { setUser(""); setLocked(false); setUsePin(false); }} className="mt-5 border-0 bg-transparent p-0 text-[10.5px] font-semibold text-[#12163a]/70">
+          Not you? Switch account
+        </button>
+
+        {(!locked || usePin) && (
+        <button
+          type="submit"
+          disabled={busy || !memberId || pin.length < 4}
+          className="auth-primary mt-4 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#0f1236] px-9 text-[13px] font-bold text-white shadow-[0_10px_22px_-8px_rgba(15,18,54,0.7)] transition active:scale-[0.97] disabled:opacity-70"
+        >
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+          {busy ? "Signing in…" : locked ? "Unlock" : "Sign in"}
+          {!busy && <ArrowRight className="h-4 w-4" strokeWidth={2.4} />}
+        </button>
+        )}
+
+        {locked && (
+          <div className="auth-unlock">
+            <button type="button" onClick={() => startScan("face")}>
+              <ScanFace className="h-8 w-8" strokeWidth={1.6} />
+              <span>Face ID</span>
+            </button>
+            <button type="button" onClick={() => startScan("finger")}>
+              <Fingerprint className="h-8 w-8" strokeWidth={1.6} />
+              <span>Fingerprint</span>
+            </button>
+          </div>
+        )}
+        {locked && (
+          <button type="button" onClick={() => setUsePin((v) => !v)} className="auth-pinlink">
+            {usePin ? "Use Face ID or fingerprint" : "Use PIN instead"}
+          </button>
+        )}
+
+        {!locked && (
+        <p className="mt-5 mb-0 text-[10.5px] font-medium text-[#12163a]/75">
+          Don&apos;t have an account?{" "}
+          <button type="button" onClick={onSignUp} className="border-0 bg-transparent p-0 text-[10.5px] font-extrabold text-[#12163a]">
+            Sign up
+          </button>
+        </p>
+        )}
+      </form>
+
+      {!locked && (
+      <button type="button" onClick={() => startScan("finger")} className="auth-biometric">
+        <Fingerprint className="h-6 w-6" strokeWidth={1.7} />
+        <span>Quick sign in with fingerprint</span>
+      </button>
+      )}
+      <p className="auth-footer">APEX MEMBER EXPERIENCE</p>
+
+      {/* Fingerprint scan screen */}
+      <AnimatePresence>
+        {scan !== "idle" && (
+          <motion.div
+            key="scan"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="absolute inset-0 z-30 flex flex-col items-center bg-[#16234a] text-white"
+          >
+            <h2 className="m-0 mt-24 text-[18px] font-bold">
+              {scan === "ok" ? "Verified" : method === "face" ? "Face ID" : "Scan Fingerprint"}
+            </h2>
+            <p className="mt-1.5 mb-0 text-[11px] text-white/65">
+              {scan === "ok" ? "Welcome back to APEX" : method === "face" ? "Look at the camera to continue" : "Scan fingerprint to continue"}
+            </p>
+            <div className="relative mt-24 grid h-[260px] w-[260px] place-items-center">
+              {[1, 0.78, 0.56].map((sc, i) => (
+                <motion.span
+                  key={i}
+                  aria-hidden="true"
+                  className="absolute inset-0 rounded-full border border-[#2fbf6b]/40"
+                  style={{ scale: sc }}
+                  animate={reduceMotion || scan === "ok" ? undefined : { opacity: [0.25, 0.9, 0.25] }}
+                  transition={{ duration: 1.6, repeat: Infinity, delay: i * 0.25 }}
+                />
+              ))}
+              <div className="relative grid h-[88px] w-[88px] place-items-center rounded-full bg-[#2fbf6b] shadow-[0_0_40px_rgba(47,191,107,0.55)]">
+                {scan === "ok" ? (
+                  <Check className="h-10 w-10" strokeWidth={3} />
+                ) : (
+                  method === "face" ? <ScanFace className="h-11 w-11" strokeWidth={1.6} /> : <Fingerprint className="h-11 w-11" strokeWidth={1.6} />
+                )}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
+  );
+}
+
+/* First-time sign-up sheet (light card style) */
+function SignUpSheet({
+  onBack,
+  onSignInInstead,
+  onCreate,
+}: {
+  onBack: () => void;
+  onSignInInstead: () => void;
+  onCreate: () => void;
+}) {
+  const reduceMotion = useReducedMotion();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPw, setShowPw] = useState(false);
+  const [agree, setAgree] = useState(true);
+  const [busy, setBusy] = useState(false);
+
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const valid = name.trim().length > 1 && emailOk && password.length >= 6 && agree;
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!valid || busy) return;
+    setBusy(true);
+    window.setTimeout(onCreate, 600);
+  };
+
+  const field =
+    "auth-field w-full rounded-xl border-0 bg-[#eef0fb] px-3.5 py-3 text-[13px] font-medium text-[#1f2350] outline-none placeholder:text-[#8a8fb5] focus:ring-2 focus:ring-[#2f2f8f]/40";
+  const label = "mb-1 block text-[10px] font-bold text-[#1f2350]";
+
+  return (
+    <motion.form
+      key="signup-sheet"
+      onSubmit={submit}
+      initial={reduceMotion ? false : { opacity: 0, y: 28 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={reduceMotion ? undefined : { opacity: 0, y: 20 }}
+      transition={{ duration: 0.3, ease: smoothEase }}
+      className={cn(styles.screen, styles.signup, "auth-signup relative z-10 flex w-full flex-col")}
+    >
+      <div className="auth-signup-top relative">
+        <AuthBrand />
+        <button
+          type="button"
+          onClick={onBack}
+          className="auth-back active:scale-95"
+        >
+          <ChevronLeft className="h-3.5 w-3.5" strokeWidth={2.4} />
+          Back
+        </button>
+      </div>
+
+      <div className="auth-signup-form flex flex-col gap-3 px-6 pt-4 pb-6">
+        <h2 className="m-0 text-[20px] leading-tight font-extrabold tracking-tight text-[#2b2d8a]">
+          Create your account
+        </h2>
+        <p className="auth-subtitle">One account. Everything you need to feel your best.</p>
+
+        <div>
+          <label className={label} htmlFor="su-name">Full Name</label>
+          <input id="su-name" className={field} value={name} onChange={(e) => setName(e.target.value)} placeholder="Your full name" autoComplete="name" />
+        </div>
+
+        <div>
+          <label className={label} htmlFor="su-email">Email</label>
+          <div className="relative">
+            <input id="su-email" type="email" className={cn(field, "pr-9")} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" />
+            {emailOk && <Check className="absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-emerald-500" strokeWidth={3} />}
+          </div>
+        </div>
+
+        <div>
+          <label className={label} htmlFor="su-pw">Password</label>
+          <div className="relative">
+            <input id="su-pw" type={showPw ? "text" : "password"} className={cn(field, "pr-9")} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" autoComplete="new-password" />
+            <button type="button" onClick={() => setShowPw((v) => !v)} aria-label={showPw ? "Hide password" : "Show password"} className="absolute top-1/2 right-3 -translate-y-1/2 border-0 bg-transparent p-0 text-[#8a8fb5]">
+              {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </div>
+        </div>
+
+        <label className="flex cursor-pointer items-start gap-2 text-[10px] font-medium text-[#1f2350]">
+          <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#2b2d8a]" />
+          <span>
+            I agree to the <b className="text-[#2b2d8a]">Terms &amp; Conditions</b> and <b className="text-[#2b2d8a]">Privacy Policy</b>
+          </span>
+        </label>
+
+        <button
+          type="submit"
+          disabled={!valid || busy}
+          className="auth-primary inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#2b2d8a] text-[13px] font-bold text-white transition active:scale-[0.98] disabled:opacity-50"
+        >
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+          {busy ? "Creating…" : "Create Account"}
+        </button>
+
+        <div className="flex items-center gap-3 text-[10px] text-[#8a8fb5]">
+          <span className="h-px flex-1 bg-[#e3e5f3]" />or<span className="h-px flex-1 bg-[#e3e5f3]" />
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            if (busy) return;
+            setBusy(true);
+            window.setTimeout(onCreate, 600);
+          }}
+          disabled={busy}
+          className="auth-google inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#2b2d8a] bg-white text-[12.5px] font-bold text-[#1f2350] active:scale-[0.98]"
+        >
+          <span className="font-extrabold text-[#4285f4]">G</span>
+          Sign up with Google
+        </button>
+
+        <p className="m-0 text-center text-[10px] text-[#6b7094]">
+          Already have an account?{" "}
+          <button type="button" onClick={onSignInInstead} className="border-0 bg-transparent p-0 text-[10px] font-bold text-[#2b2d8a]">
+            Sign in
+          </button>
+        </p>
+      </div>
+    </motion.form>
+  );
+}
 
 export default function ApexWelcomeGate({
   open,
-  memberName,
   membershipId,
-  phone,
-  avatarId = "lime-coin",
-  customPhotoUrl,
-  onOpenAvatarPicker,
   onSignIn,
 }: ApexWelcomeGateProps) {
   const reduceMotion = useReducedMotion();
   const [step, setStep] = useState<"hero" | "signin">("hero");
-  const [digits, setDigits] = useState<string[]>(["2", "0", "2", "6"]);
-  const [showPin, setShowPin] = useState(false);
-  const [authMethod, setAuthMethod] = useState<"pin" | "otp">("pin");
-  const [switchingAccount, setSwitchingAccount] = useState(false);
-  const [customContact, setCustomContact] = useState("");
-  const [otpSent, setOtpSent] = useState(false);
-  const [signingIn, setSigningIn] = useState(false);
-  const [faceScanning, setFaceScanning] = useState(false);
+  const [mode, setMode] = useState<"signup" | "login">("login");
+  const [savedId, setSavedId] = useState<string | null>(null);
+
+  const [bgIndex, setBgIndex] = useState(0);
+  useEffect(() => {
+    if (!open || reduceMotion) return;
+    const t = window.setInterval(() => setBgIndex((i) => (i + 1) % BG_PHOTOS.length), 6000);
+    return () => window.clearInterval(t);
+  }, [open, reduceMotion]);
 
   const trackRef = useRef<HTMLDivElement>(null);
-  const pinRefs = useRef<Array<HTMLInputElement | null>>([]);
   const dragX = useMotionValue(0);
   const labelOpacity = useTransform(dragX, [0, 120], [1, 0.15]);
   const didDragRef = useRef(false);
 
-  const firstName = memberName.trim().split(/\s+/)[0] || "Aarav";
-  const isPinComplete = digits.every((d) => d.length === 1);
-
   const openSignInPanel = () => {
     dragX.set(0);
+    try {
+      const stored = window.localStorage.getItem(RETURNING_KEY);
+      setSavedId(stored ? (stored === "1" ? membershipId : stored) : null);
+      setMode(stored ? "login" : "signup");
+    } catch {
+      setMode("login");
+    }
     setStep("signin");
   };
 
@@ -92,56 +426,15 @@ export default function ApexWelcomeGate({
     }, 60);
   };
 
-  const handleDigitChange = (index: number, raw: string) => {
-    const clean = raw.replace(/\D/g, "").slice(-1);
-    setDigits((prev) => {
-      const next = [...prev];
-      next[index] = clean;
-      return next;
-    });
-    if (clean && index < 3) {
-      pinRefs.current[index + 1]?.focus();
+  const finishAuthSuccess = (id?: string) => {
+    try {
+      window.localStorage.setItem(RETURNING_KEY, id || membershipId || "1");
+    } catch {
+      /* ignore */
     }
-  };
-
-  const handleDigitKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Backspace" && !digits[index] && index > 0) {
-      pinRefs.current[index - 1]?.focus();
-    }
-  };
-
-  const finishAuthSuccess = () => {
-    setSigningIn(false);
-    setFaceScanning(false);
+    setMode("login");
     setStep("hero");
     onSignIn();
-  };
-
-  const handleCompleteSignIn = (e?: React.FormEvent) => {
-    e?.preventDefault();
-    if (!isPinComplete || signingIn || faceScanning) return;
-    setSigningIn(true);
-    window.setTimeout(finishAuthSuccess, 520);
-  };
-
-  const handleFaceIdSignIn = () => {
-    if (signingIn || faceScanning) return;
-    setFaceScanning(true);
-    window.setTimeout(finishAuthSuccess, 760);
-  };
-
-  const toggleOtpMode = () => {
-    if (authMethod === "pin") {
-      setAuthMethod("otp");
-      setDigits(["4", "8", "1", "9"]);
-      setShowPin(true);
-      setOtpSent(true);
-    } else {
-      setAuthMethod("pin");
-      setDigits(["2", "0", "2", "6"]);
-      setShowPin(false);
-      setOtpSent(false);
-    }
   };
 
   return (
@@ -158,14 +451,19 @@ export default function ApexWelcomeGate({
           }
           transition={{ duration: 0.42, ease: smoothEase }}
           aria-label="Welcome to APEX"
-          className="absolute inset-0 z-[82] flex flex-col justify-end overflow-hidden bg-[#060709] text-white select-none"
+          className={cn("absolute inset-0 z-[82] flex flex-col justify-end overflow-hidden bg-[#060709] text-white select-none", )}
         >
-          {/* Full-Bleed Moody Fitness Athlete Portrait */}
-          <img
-            src="/member/welcome-hero.jpg"
-            alt="Athlete training in dark studio"
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-top"
-          />
+          {/* Full-bleed gym photo slideshow (Unsplash License) */}
+          {BG_PHOTOS.map((photo, i) => (
+            <img
+              key={photo.src}
+              src={photo.src}
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-[1400ms] ease-in-out"
+              style={{ objectPosition: photo.position, opacity: i === bgIndex ? 1 : 0 }}
+            />
+          ))}
 
           {/* Seamless Bottom Pitch-Black Readability Gradient */}
           <div
@@ -174,7 +472,7 @@ export default function ApexWelcomeGate({
             style={{
               background:
                 step === "signin"
-                  ? "linear-gradient(180deg, rgba(6,7,9,0.58) 0%, rgba(6,7,9,0.34) 24%, rgba(6,7,9,0.82) 50%, #060709 70%)"
+                  ? "linear-gradient(180deg, rgba(6,7,9,0.45) 0%, rgba(6,7,9,0.15) 22%, rgba(6,7,9,0.7) 44%, rgba(6,7,9,0.94) 60%, #060709 78%)"
                   : "linear-gradient(180deg, rgba(6,7,9,0.42) 0%, rgba(6,7,9,0.08) 28%, rgba(6,7,9,0.52) 60%, rgba(6,7,9,0.96) 79%, #060709 100%)",
             }}
           />
@@ -272,197 +570,21 @@ export default function ApexWelcomeGate({
                   </motion.div>
                 </div>
               </motion.div>
+            ) : mode === "signup" ? (
+              <SignUpSheet
+                onBack={() => setStep("hero")}
+                onSignInInstead={() => setMode("login")}
+                onCreate={() => finishAuthSuccess()}
+              />
             ) : (
-              /* Production Mobile Bottom-Sheet Auth (Telegram / Apple / Fintech ergonomics) */
-              <motion.form
-                key="signin-sheet"
-                onSubmit={handleCompleteSignIn}
-                initial={reduceMotion ? false : { opacity: 0, y: 28 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={reduceMotion ? undefined : { opacity: 0, y: 20 }}
-                transition={{ duration: 0.3, ease: smoothEase }}
-                className="relative z-10 flex w-full flex-col gap-4 rounded-t-[32px] border-t border-white/15 bg-[#0e1116]/92 px-5 pt-3 pb-7 shadow-[0_-20px_50px_-14px_rgba(0,0,0,0.9)] backdrop-blur-2xl"
-              >
-                {/* Bottom Sheet Drag Handle */}
-                <span
-                  aria-hidden="true"
-                  className="mx-auto h-1 w-9 rounded-full bg-white/20"
-                />
-
-                {/* Top Navigation & Security Pill */}
-                <div className="flex items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setStep("hero")}
-                    className="inline-flex items-center gap-1 rounded-full bg-white/[0.08] px-2.5 py-1 text-[11px] font-bold text-white/85 transition hover:bg-white/15 active:scale-95"
-                  >
-                    <ChevronLeft className="h-3.5 w-3.5" strokeWidth={2.4} />
-                    Back
-                  </button>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-[#c5f135]">
-                    <ShieldCheck className="h-3.5 w-3.5" />
-                    APEX Member Login
-                  </span>
-                </div>
-
-                {/* Identity Header with Illustrated Avatar Coin + Account Switcher */}
-                <div className="flex items-center gap-3">
-                  {switchingAccount ? (
-                    <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-[1.5px] border-[#c5f135] bg-[#1a240e] text-white shadow-[0_0_16px_rgba(197,241,53,0.3)]">
-                      <Smartphone className="h-4.5 w-4.5 text-[#c5f135]" />
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => onOpenAvatarPicker?.()}
-                      aria-label="Choose athlete avatar"
-                      title="Tap to change athlete avatar"
-                      className="shrink-0 border-0 bg-transparent p-0 transition active:scale-90"
-                    >
-                      <MemberAvatarCoin
-                        avatarId={avatarId}
-                        customPhotoUrl={customPhotoUrl}
-                        initials={memberName
-                          .split(/\s+/)
-                          .slice(0, 2)
-                          .map((p) => p[0])
-                          .join("")
-                          .toUpperCase()}
-                        size="md"
-                      />
-                    </button>
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <h2 className="m-0 truncate text-[17px] leading-tight font-extrabold tracking-tight text-white">
-                      {switchingAccount ? "Sign in to another ID" : `Welcome back, ${firstName}`}
-                    </h2>
-                    <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-medium text-white/60">
-                      {!switchingAccount && (
-                        <span className="truncate tabular-nums">
-                          {membershipId} · {phone}
-                        </span>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setSwitchingAccount((v) => !v)}
-                        className="border-0 bg-transparent p-0 text-[11px] font-bold text-[#c5f135] underline decoration-[#c5f135]/40 underline-offset-2"
-                      >
-                        {switchingAccount ? "Use Aarav's pass" : "Not you? Switch account"}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                {switchingAccount && (
-                  <label className="flex flex-col gap-1 text-[10.5px] font-bold uppercase tracking-wider text-white/55">
-                    Phone Number or Member ID
-                    <input
-                      type="text"
-                      value={customContact}
-                      onChange={(e) => setCustomContact(e.target.value)}
-                      placeholder="+91 98204 51920 or APX-2026-..."
-                      className="w-full rounded-2xl border border-white/15 bg-white/[0.06] px-3.5 py-2.5 text-xs font-semibold text-white outline-none placeholder:text-white/35 focus:border-[#c5f135]"
-                    />
-                  </label>
-                )}
-
-                {/* Dedicated 4-Digit PIN / OTP Cells */}
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10.5px] font-bold uppercase tracking-wider text-white/60">
-                      {authMethod === "otp" ? "4-Digit SMS OTP" : "4-Digit Member PIN"}
-                    </span>
-                    <div className="flex items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => setShowPin((s) => !s)}
-                        className="inline-flex items-center gap-1 border-0 bg-transparent p-0 text-[10.5px] font-bold text-white/70 hover:text-white"
-                      >
-                        {showPin ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
-                        <span>{showPin ? "Hide" : "Show"}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={toggleOtpMode}
-                        className="border-0 bg-transparent p-0 text-[10.5px] font-bold text-[#c5f135]"
-                      >
-                        {authMethod === "otp" ? "Use PIN" : "Use OTP instead"}
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-4 gap-2.5">
-                    {digits.map((digit, idx) => (
-                      <input
-                        key={idx}
-                        ref={(el) => {
-                          pinRefs.current[idx] = el;
-                        }}
-                        type={showPin ? "text" : "password"}
-                        inputMode="numeric"
-                        maxLength={1}
-                        aria-label={`${authMethod === "otp" ? "OTP" : "PIN"} digit ${idx + 1}`}
-                        value={digit}
-                        onChange={(e) => handleDigitChange(idx, e.target.value)}
-                        onKeyDown={(e) => handleDigitKeyDown(idx, e)}
-                        className={cn(
-                          "h-12 w-full rounded-2xl border bg-white/[0.06] text-center font-mono text-lg font-extrabold text-white transition outline-none",
-                          digit
-                            ? "border-[#c5f135]/65 bg-white/[0.09] shadow-[0_0_0_1px_rgba(197,241,53,0.18)]"
-                            : "border-white/15 focus:border-[#c5f135]"
-                        )}
-                      />
-                    ))}
-                  </div>
-
-                  {otpSent && (
-                    <p className="m-0 text-[10.5px] font-semibold text-emerald-400">
-                      Demo 4-digit OTP prefilled for quick verification.
-                    </p>
-                  )}
-                </div>
-
-                {/* Clear Separated Primary CTA + Secondary Biometric Face ID */}
-                <div className="flex flex-col gap-2">
-                  <button
-                    type="submit"
-                    disabled={!isPinComplete || signingIn || faceScanning}
-                    className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#c5f135] text-[13px] font-extrabold text-[#111317] shadow-[0_10px_24px_-6px_rgba(197,241,53,0.45)] transition hover:brightness-95 active:scale-[0.98] disabled:opacity-45"
-                  >
-                    {signingIn ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" strokeWidth={2.5} />
-                        <span>Signing In…</span>
-                      </>
-                    ) : (
-                      <span>Sign In</span>
-                    )}
-                  </button>
-
-                  {!switchingAccount && (
-                    <button
-                      type="button"
-                      onClick={handleFaceIdSignIn}
-                      disabled={signingIn || faceScanning}
-                      className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.06] text-[12px] font-bold text-white transition hover:bg-white/[0.11] active:scale-[0.98] disabled:opacity-50"
-                    >
-                      <ScanFace
-                        className={cn(
-                          "h-4 w-4 text-[#c5f135]",
-                          faceScanning && "animate-pulse"
-                        )}
-                        strokeWidth={2.2}
-                      />
-                      <span>{faceScanning ? "Verifying Face ID…" : "Sign in with Face ID"}</span>
-                    </button>
-                  )}
-                </div>
-
-                {/* Subtle Trust Footer */}
-                <p className="m-0 text-center text-[10px] font-medium text-white/45">
-                  Secured with 256-bit encryption · Terms &amp; Privacy
-                </p>
-              </motion.form>
+              <LoginSheet
+                key="login-sheet"
+                username={membershipId}
+                savedId={savedId}
+                onBack={() => setStep("hero")}
+                onSignUp={() => setMode("signup")}
+                onSuccess={finishAuthSuccess}
+              />
             )}
           </AnimatePresence>
         </motion.section>

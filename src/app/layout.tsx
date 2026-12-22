@@ -24,6 +24,7 @@ export const metadata: Metadata = {
     icon: "/brand/favicon.png",
     apple: "/brand/apple-touch-icon.png",
   },
+  openGraph: { images: ["/og-share.png"] },
 };
 
 export const viewport: Viewport = {

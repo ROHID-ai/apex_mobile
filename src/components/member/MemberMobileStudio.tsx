@@ -30,6 +30,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import IPhone18ProMaxFrame, { type DeviceModelId } from "@/components/iphone/IPhone18ProMaxFrame";
+import studioStyles from "./MemberMobileStudio.module.css";
 import MemberMobileBottomNav from "@/components/member/MemberMobileBottomNav";
 import MemberDashboard from "@/components/member/MemberDashboard";
 import MemberPlans from "@/components/member/MemberPlans";
@@ -201,7 +202,7 @@ export default function MemberMobileStudio() {
 
 function MemberMobileStudioInner() {
   const [isDark, setIsDark] = useState(false);
-  const [accentId, setAccentId] = useState<MemberAccentId>("green");
+  const [accentId, setAccentId] = useState<MemberAccentId>("violet");
   const [deviceModel, setDeviceModel] = useState<DeviceModelId>("iphone");
 
   const [currentPage, setCurrentPage] = useState<MemberPageId>("dashboard");
@@ -767,7 +768,7 @@ function MemberMobileStudioInner() {
   return (
     <main
       style={accentVars}
-      className={cn("studio-stage", !isDark && "is-light-stage")}
+      className={cn(studioStyles.stage, "studio-stage", !isDark && "is-light-stage")}
     >
       {/* Left-Side Device Layout Switcher (Samsung, S26 Ultra, Google Pixel, iPhone) */}
       <aside
@@ -954,11 +955,11 @@ function MemberMobileStudioInner() {
                 : { scale: 1, opacity: 1 }
             }
             transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
-            className="member-app relative flex min-h-0 flex-1 flex-col overflow-hidden"
+            className={cn(studioStyles.app, "member-app relative flex min-h-0 flex-1 flex-col overflow-hidden")}
           >
             <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
               {/* Executive Curved Top App Bar (Fixed Default Size + Apple / Instagram / Telegram Scroll Effects) */}
-              <header className="relative z-30 shrink-0">
+              <header className={cn(studioStyles.header, "relative z-30 shrink-0")}>
                 <div className={cn("app-bar-shell", isScrolled && "is-scrolled")}>
                   {/* Apple Liquid Glass Scroll Frost Veil */}
                   <motion.div
@@ -1117,7 +1118,7 @@ function MemberMobileStudioInner() {
                         </motion.button>
                       ) : (
                         <div
-                          className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#c5f135]/30 bg-white/[0.07] py-0.5 pr-2.5 pl-1 shadow-2xs backdrop-blur-md transition hover:border-[#c5f135]/55"
+                          className="app-account inline-flex h-8 items-center gap-1.5 rounded-full border border-[#c5f135]/30 bg-white/[0.07] py-0.5 pr-2.5 pl-1 shadow-2xs backdrop-blur-md transition hover:border-[#c5f135]/55"
                         >
                           <motion.button
                             type="button"
@@ -1165,7 +1166,7 @@ function MemberMobileStudioInner() {
                       const PageIcon = PAGE_ICONS[currentPage];
                       const titleText =
                         currentPage === "dashboard"
-                          ? "Apex"
+                          ? "APEX"
                           : currentPage === "chat"
                             ? activeThread
                               ? activeThread.name
@@ -1191,7 +1192,7 @@ function MemberMobileStudioInner() {
                           aria-label="APEX Home"
                         >
                           <span
-                            className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#c5f135]/50 bg-[#65a30d]/40 text-white shadow-[0_0_14px_rgba(197,241,53,0.38)] backdrop-blur-md"
+                            className="app-page-icon grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#c5f135]/50 bg-[#65a30d]/40 text-white shadow-[0_0_14px_rgba(197,241,53,0.38)] backdrop-blur-md"
                           >
                             <PageIcon className="h-4 w-4" strokeWidth={2.15} />
                           </span>

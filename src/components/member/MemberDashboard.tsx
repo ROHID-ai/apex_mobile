@@ -150,7 +150,7 @@ export default function MemberDashboard({
         initial={reduceMotion ? false : { opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: appleEase }}
-        className="relative overflow-hidden rounded-[22px] border border-black/[0.06] bg-white/95 px-4 py-3.5 shadow-[0_8px_22px_-12px_rgba(15,23,42,0.12)] backdrop-blur-xl dark:border-white/10 dark:bg-[#12151d]/95"
+        className="relative overflow-hidden rounded-[26px] border border-black/[0.04] bg-white px-5 py-4 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_14px_30px_-16px_rgba(16,24,40,0.16)] backdrop-blur-xl dark:border-white/10 dark:bg-[#12151d]/95"
       >
         <div
           aria-hidden="true"
@@ -197,7 +197,7 @@ export default function MemberDashboard({
         {/* Bottom Row: Editorial Greeting + Vertical Accent Motto */}
         <div className="relative z-10 mt-3 flex items-end justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="m-0 flex items-center gap-1.5 truncate text-[21px] leading-tight font-extrabold tracking-tight text-[#0f172a] dark:text-white">
+            <h2 className="m-0 flex items-center gap-1.5 truncate text-[25px] leading-tight font-extrabold tracking-[-0.04em] text-[#0f172a] dark:text-white">
               <span className="truncate">{greeting}</span>
               <motion.span
                 aria-hidden="true"

@@ -185,7 +185,7 @@ export default function IPhone18ProMaxFrame({
               <span
                 className="ios-time inline-flex items-center gap-1 rounded-full bg-white/14 px-2 py-[3px] text-white backdrop-blur-xs"
                 style={{
-                  boxShadow: "inset 0 0 0 1px rgba(197, 241, 53, 0.38)",
+                  boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.12)",
                 }}
               >
                 <span
