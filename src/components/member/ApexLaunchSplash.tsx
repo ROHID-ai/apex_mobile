@@ -347,12 +347,24 @@ export default function ApexLaunchSplash({ open, mode = "launch", memberName, on
                 <motion.span
                   key={ch}
                   aria-hidden="true"
-                  initial={reduceMotion ? false : { y: "110%", opacity: 0 }}
-                  animate={{ y: "0%", opacity: 1 }}
-                  transition={t(1.05 + i * 0.07, 0.65)}
+                  initial={reduceMotion ? false : { y: "110%", opacity: 0, backgroundPosition: "150% 0%, 0% 0%" }}
+                  animate={{ y: "0%", opacity: 1, backgroundPosition: reduceMotion ? "150% 0%, 0% 0%" : ["150% 0%, 0% 0%", "-50% 0%, 0% 0%"] }}
+                  transition={
+                    reduceMotion
+                      ? { duration: 0 }
+                      : {
+                          y: { delay: 1.05 + i * 0.07, duration: 0.65, ease: cinemaEase },
+                          opacity: { delay: 1.05 + i * 0.07, duration: 0.65, ease: cinemaEase },
+                          backgroundPosition: { delay: 1.85 + i * 0.12, duration: 0.9, ease: "easeInOut" },
+                        }
+                  }
                   className="inline-block text-[44px] leading-none font-black tracking-[-0.03em]"
                   style={{
-                    backgroundImage: "linear-gradient(180deg, #ffffff 25%, #9aa3b5 100%)",
+                    backgroundImage:
+                      "linear-gradient(105deg, transparent 38%, rgba(255,255,255,0.9) 50%, transparent 62%), linear-gradient(180deg, #f4f6fa 20%, #8f98ab 100%)",
+                    backgroundSize: "260% 100%, 100% 100%",
+                    backgroundRepeat: "no-repeat",
+                    backgroundPosition: "150% 0%, 0% 0%",
                     WebkitBackgroundClip: "text",
                     backgroundClip: "text",
                     color: "transparent",
@@ -362,16 +374,6 @@ export default function ApexLaunchSplash({ open, mode = "launch", memberName, on
                   {ch}
                 </motion.span>
               ))}
-              {!reduceMotion && (
-                <motion.span
-                  aria-hidden="true"
-                  initial={{ x: "-160%" }}
-                  animate={{ x: "260%" }}
-                  transition={{ delay: 1.75, duration: 0.9, ease: cinemaEase }}
-                  className="pointer-events-none absolute inset-y-0 w-1/3 -skew-x-12"
-                  style={{ background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.75), transparent)", mixBlendMode: "overlay" }}
-                />
-              )}
             </div>
 
             <motion.p
@@ -503,7 +505,7 @@ export default function ApexLaunchSplash({ open, mode = "launch", memberName, on
             <motion.div
               aria-hidden="true"
               initial={{ opacity: 0 }}
-              animate={{ opacity: [0, 0.28, 0] }}
+              animate={{ opacity: [0, 0.1, 0] }}
               transition={{ delay: 0.95, duration: 0.5, times: [0, 0.15, 1] }}
               className="pointer-events-none absolute inset-0 bg-white"
             />

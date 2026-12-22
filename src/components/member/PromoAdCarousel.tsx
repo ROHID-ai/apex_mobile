@@ -31,7 +31,8 @@ interface PromoAdCarouselProps {
   onToast?: (msg: string) => void;
 }
 
-const AUTO_INTERVAL_MS = 1500;
+const AUTO_INTERVAL_MS = 4200;
+const SPRING = { type: "spring", stiffness: 170, damping: 24, mass: 1 } as const;
 
 interface DeckCardProps {
   ad: PromoAdItem;
@@ -99,17 +100,17 @@ function DeckCard({
       reduceMotion
         ? { opacity: 0 }
         : isBackEnter
-          ? { x: -290, y: 0, scale: 0.92, rotate: -10, opacity: 0 }
+          ? { x: -200, y: 0, scale: 0.94, rotate: -6, opacity: 0 }
           : { x: 34, y: 12, scale: 0.84, rotate: 4.5, opacity: 0 },
     exit: ({ dir }: { dir: number; isBackEnter: boolean }) =>
       reduceMotion
         ? { opacity: 0 }
         : {
-            x: dir <= 0 ? -340 : 340,
-            rotate: dir <= 0 ? -13 : 13,
+            x: dir <= 0 ? -300 : 300,
+            rotate: dir <= 0 ? -9 : 9,
             scale: 0.86,
             opacity: 0,
-            transition: { duration: 0.28, ease: [0.22, 1, 0.36, 1] as const },
+            transition: { duration: 0.55, ease: [0.32, 0.72, 0, 1] as const },
           },
   };
 
@@ -123,7 +124,7 @@ function DeckCard({
       transition={
         reduceMotion
           ? { duration: 0 }
-          : { type: "spring", stiffness: 320, damping: 28, mass: 0.86 }
+          : SPRING
       }
       drag={isFront && !reduceMotion ? "x" : false}
       dragConstraints={{ left: 0, right: 0 }}
@@ -163,7 +164,25 @@ function DeckCard({
         src={ad.image}
         alt=""
         draggable={false}
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right transition-transform duration-700 group-hover:scale-[1.03]"
+        className={cn(
+          "pointer-events-none absolute inset-0 h-full w-full object-cover object-right",
+          isFront && !reduceMotion && "promo-kenburns"
+        )}
+      />
+
+      {/* Accent colour wash + slow light sweep */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 mix-blend-soft-light"
+        style={{ background: `radial-gradient(120% 90% at 100% 0%, ${ad.accentHex}55 0%, transparent 60%)` }}
+      />
+      {isFront && !reduceMotion && (
+        <span aria-hidden="true" className="promo-sheen pointer-events-none absolute inset-y-0 -left-1/2 w-1/3" />
+      )}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 rounded-[22px]"
+        style={{ boxShadow: `inset 0 0 0 1px ${ad.accentHex}33, inset 0 1px 0 rgba(255,255,255,0.18)` }}
       />
 
       {/* Smooth Left-to-Right Contrast Scrim */}
@@ -182,7 +201,13 @@ function DeckCard({
       />
 
       {/* Card Foreground */}
-      <div className="relative z-10 flex h-full flex-col justify-between p-3.5">
+      <motion.div
+        key={isFront ? "front" : "back"}
+        initial={reduceMotion || !isFront ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.18, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        className="relative z-10 flex h-full flex-col justify-between p-4"
+      >
         {/* Top Row: Category + Ad Badge + Offer Pill */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
@@ -210,14 +235,14 @@ function DeckCard({
         </div>
 
         {/* Bottom Left Editorial Block */}
-        <div className="flex max-w-[68%] flex-col gap-1">
+        <div className="flex max-w-[70%] flex-col gap-1.5">
           <p
             className="m-0 truncate text-[9.5px] font-extrabold tracking-[0.08em] uppercase"
             style={{ color: ad.accentHex }}
           >
             {ad.scheduleEyebrow}
           </p>
-          <h4 className="m-0 line-clamp-2 text-[15.5px] font-extrabold leading-[1.16] tracking-tight text-white">
+          <h4 className="m-0 line-clamp-2 text-[17px] font-extrabold leading-[1.14] tracking-[-0.02em] text-white [text-shadow:0_2px_12px_rgba(0,0,0,0.45)]">
             {ad.title}
           </h4>
           <p className="m-0 line-clamp-1 text-[11px] font-medium text-white/75">
@@ -225,16 +250,19 @@ function DeckCard({
           </p>
 
           <div className="mt-1 flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-[10.5px] font-extrabold text-[#111317] shadow-sm transition group-active:scale-95">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white py-1 pr-1 pl-3 text-[10.5px] font-extrabold text-[#111317] shadow-[0_6px_16px_-6px_rgba(0,0,0,0.6)] transition group-active:scale-95">
               {isClaimed ? "View Pass" : ad.ctaLabel}
-              <ArrowUpRight className="h-3 w-3" strokeWidth={2.6} />
+              <span className="grid h-5 w-5 place-items-center rounded-full" style={{ backgroundColor: ad.accentHex }}>
+                <ArrowUpRight className="h-3 w-3" strokeWidth={2.8} />
+              </span>
             </span>
-            <span className="text-[9.5px] font-semibold text-white/65">
+            <span className="inline-flex items-center gap-1 text-[9.5px] font-semibold text-white/75">
+              <span className="h-1 w-1 animate-pulse rounded-full" style={{ backgroundColor: ad.accentHex }} />
               {ad.spotsLeft}
             </span>
           </div>
         </div>
-      </div>
+      </motion.div>
     </motion.div>
   );
 }
@@ -560,7 +588,7 @@ export default function PromoAdCarousel({ onNavigate, onToast }: PromoAdCarousel
           }
         }}
       >
-        <div className="relative h-[174px] w-full">
+        <div className="relative h-[188px] w-full">
           <AnimatePresence initial={false} custom={{ dir: direction, isBackEnter: false }}>
             {visibleStack.map(({ ad, offset }) => (
               <DeckCard
@@ -617,7 +645,7 @@ export default function PromoAdCarousel({ onNavigate, onToast }: PromoAdCarousel
                     transition={
                       isHolding || isDragging || selectedAd !== null || reduceMotion
                         ? { duration: 0.2 }
-                        : { duration: AUTO_INTERVAL_MS / 1000, ease: "linear" }
+                        : { duration: (AUTO_INTERVAL_MS - 200) / 1000, ease: "linear" }
                     }
                     style={{
                       transformOrigin: "left center",
@@ -650,6 +678,14 @@ export default function PromoAdCarousel({ onNavigate, onToast }: PromoAdCarousel
           </button>
         </div>
       </div>
+
+      <style>{`
+        @keyframes promoKen { from { transform: scale(1.04) translateX(0) } to { transform: scale(1.14) translateX(-2.5%) } }
+        @keyframes promoSheen { 0% { transform: translateX(0) skewX(-18deg); opacity: 0 } 15% { opacity: 1 } 60%,100% { transform: translateX(520%) skewX(-18deg); opacity: 0 } }
+        .promo-kenburns { animation: promoKen ${AUTO_INTERVAL_MS + 800}ms ease-out forwards }
+        .promo-sheen { background: linear-gradient(90deg, transparent, rgba(255,255,255,0.16), transparent); animation: promoSheen 2.6s 0.5s ease-in-out 1 both }
+        @media (prefers-reduced-motion: reduce) { .promo-kenburns, .promo-sheen { animation: none } }
+      `}</style>
 
       {/* Interactive Event / Offer Detail Bottom Sheet inside iPhone Screen */}
       {portalRoot ? createPortal(sheetContent, portalRoot) : null}
