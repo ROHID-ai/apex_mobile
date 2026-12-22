@@ -9,8 +9,6 @@ import {
   Eye,
   LogOut,
   MoonStar,
-  Pencil,
-  QrCode,
   Search,
   Sparkles,
   Sun,
@@ -138,75 +136,6 @@ function CartoonRowBadge({
   );
 }
 
-function CartoonStoryAvatar({ initials }: { initials: string }) {
-  const reduceMotion = useReducedMotion();
-
-  return (
-    <div className="relative grid h-14 w-14 shrink-0 place-items-center">
-      {/* Instagram Story Rotating Gradient Ring */}
-      <motion.span
-        aria-hidden="true"
-        animate={reduceMotion ? undefined : { rotate: 360 }}
-        transition={{ duration: 7, repeat: Infinity, ease: "linear" }}
-        className="absolute inset-0 rounded-full p-[2.5px]"
-        style={{
-          background:
-            "conic-gradient(from 0deg, rgb(var(--apex-primary)), #38bdf8, #f472b6, #facc15, rgb(var(--apex-primary)))",
-        }}
-      >
-        <span className="block h-full w-full rounded-full bg-white dark:bg-[#16181d]" />
-      </motion.span>
-
-      {/* Cartoon Face Inner Avatar */}
-      <div className="relative z-10 grid h-[46px] w-[46px] place-items-center overflow-hidden rounded-full border-2 border-[#111317] bg-[#fde68a]">
-        <svg viewBox="0 0 46 46" className="h-full w-full" aria-hidden="true">
-          <circle cx="23" cy="24" r="16" fill="#fcd34d" />
-          {/* Hair + Active Accent Headband */}
-          <path d="M9 20C10 11 16 7.5 23 7.5C30 7.5 36 11 37 20" fill="#111317" />
-          <rect
-            x="8.5"
-            y="16"
-            width="29"
-            height="5"
-            rx="2.5"
-            fill="rgb(var(--apex-primary))"
-            stroke="#111317"
-            strokeWidth="1.6"
-          />
-          {/* Blinking Cartoon Eyes */}
-          <motion.g
-            animate={reduceMotion ? undefined : { scaleY: [1, 1, 0.12, 1, 1] }}
-            transition={{ duration: 3.6, times: [0, 0.45, 0.49, 0.53, 1], repeat: Infinity }}
-            style={{ originY: "25px" }}
-          >
-            <circle cx="18" cy="25" r="2" fill="#111317" />
-            <circle cx="28" cy="25" r="2" fill="#111317" />
-            <circle cx="18.6" cy="24.4" r="0.7" fill="#ffffff" />
-            <circle cx="28.6" cy="24.4" r="0.7" fill="#ffffff" />
-          </motion.g>
-          {/* Cheeks & Smile */}
-          <ellipse cx="14.5" cy="28.2" rx="2" ry="1.1" fill="#fb7185" opacity="0.7" />
-          <ellipse cx="31.5" cy="28.2" rx="2" ry="1.1" fill="#fb7185" opacity="0.7" />
-          <path
-            d="M18.5 30C20.5 32.5 25.5 32.5 27.5 30"
-            fill="none"
-            stroke="#111317"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-        </svg>
-        <span className="sr-only">{initials}</span>
-      </div>
-
-      {/* Live Online Status Dot */}
-      <span
-        aria-hidden="true"
-        className="absolute right-0.5 bottom-0.5 z-20 h-3.5 w-3.5 rounded-full border-2 border-white bg-[#22c55e] dark:border-[#16181d]"
-      />
-    </div>
-  );
-}
-
 function FlowDots({
   fromId,
   toId,
@@ -251,7 +180,7 @@ export default function MemberSettings({
 }: MemberSettingsProps) {
   const reduceMotion = useReducedMotion();
   const [query, setQuery] = useState("");
-  const [moodIdx, setMoodIdx] = useState(0);
+  const [moodIdx] = useState(0);
   const [showClubStatus, setShowClubStatus] = useState(true);
   const normalizedQuery = query.trim().toLowerCase();
 
@@ -262,14 +191,7 @@ export default function MemberSettings({
   const activeAccent = MEMBER_ACCENTS[selectedIndex] ?? MEMBER_ACCENTS[0];
   const currentMood = CARTOON_MOODS[moodIdx];
 
-  const initials = profile.name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((p) => p[0])
-    .join("")
-    .toUpperCase();
 
-  const handleTag = `@${profile.name.trim().toLowerCase().replace(/\s+/g, ".")}`;
 
   const filterRow = (row: SettingsRow) =>
     !normalizedQuery ||
@@ -328,95 +250,6 @@ export default function MemberSettings({
             actionKind="edit"
             onAvatarClick={() => (onOpenAvatarPicker ? onOpenAvatarPicker() : onNavigate("my-profile"))}
             onActionClick={() => onNavigate("my-profile")}
-            backContent={
-              <div className="flex h-full flex-col justify-between">
-                <div className="flex items-center gap-3 pr-12">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onNavigate("my-profile");
-                    }}
-                    className="border-0 bg-transparent p-0 text-left transition active:scale-95"
-                    aria-label="Open profile"
-                  >
-                    <CartoonStoryAvatar initials={initials} />
-                  </button>
-
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <h2 className="m-0 truncate text-[15.5px] font-extrabold tracking-tight text-[var(--ms-text)]">
-                        {profile.name}
-                      </h2>
-                      <span
-                        title="Verified Pro Member"
-                        className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-[rgb(var(--apex-primary))] text-[#111317]"
-                      >
-                        <Check className="h-2.5 w-2.5" strokeWidth={3.2} />
-                      </span>
-                    </div>
-                    <p className="m-0 truncate text-[11px] font-semibold text-[var(--ms-muted)]">
-                      {handleTag} · {profile.plan}
-                    </p>
-
-                    <motion.button
-                      type="button"
-                      whileTap={reduceMotion ? undefined : { scale: 0.92 }}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setMoodIdx((i) => (i + 1) % CARTOON_MOODS.length);
-                      }}
-                      className="mt-1 inline-flex items-center gap-1 rounded-full border border-[#111317]/15 bg-[rgb(var(--apex-primary)/0.2)] px-2.5 py-0.5 text-[10px] font-extrabold text-[#111317] transition dark:border-white/15 dark:text-white"
-                    >
-                      <AnimatePresence mode="wait">
-                        <motion.span
-                          key={currentMood.emoji}
-                          initial={reduceMotion ? false : { scale: 0.5, rotate: -15 }}
-                          animate={{ scale: 1, rotate: 0 }}
-                          exit={reduceMotion ? undefined : { scale: 0.5, rotate: 15 }}
-                          transition={{ type: "spring", stiffness: 500, damping: 22 }}
-                          className="inline-block"
-                        >
-                          {currentMood.emoji}
-                        </motion.span>
-                      </AnimatePresence>
-                      <span>{currentMood.label}</span>
-                      <span className="text-[9px] opacity-60">· tap</span>
-                    </motion.button>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { label: "Edit Bio", icon: Pencil, onClick: () => onNavigate("edit-profile") },
-                    { label: "Member Pass", icon: QrCode, onClick: () => onNavigate("my-profile") },
-                    { label: "Alerts", icon: BellRing, onClick: () => onNavigate("notifications"), badge: unreadNotifications },
-                  ].map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <motion.button
-                        key={item.label}
-                        type="button"
-                        whileTap={reduceMotion ? undefined : { scale: 0.93 }}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          item.onClick();
-                        }}
-                        className="relative flex flex-col items-center justify-center gap-1 rounded-2xl border border-black/[0.07] bg-[#f8fafc] py-2 text-[10.5px] font-bold text-[var(--ms-text)] transition hover:bg-black/[0.04] dark:border-white/10 dark:bg-white/[0.06] dark:hover:bg-white/[0.1]"
-                      >
-                        <Icon className="h-3.5 w-3.5 text-[#111317] dark:text-[rgb(var(--apex-primary))]" strokeWidth={2.2} />
-                        <span>{item.label}</span>
-                        {item.badge ? (
-                          <span className="absolute top-1 right-1.5 rounded-full bg-[#FF3B30] px-1.5 text-[8.5px] font-black text-white tabular-nums">
-                            {item.badge}
-                          </span>
-                        ) : null}
-                      </motion.button>
-                    );
-                  })}
-                </div>
-              </div>
-            }
           />
         </header>
       )}

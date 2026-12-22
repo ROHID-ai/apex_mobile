@@ -8,7 +8,6 @@ import {
   RotateCw,
   ShieldCheck,
 } from "lucide-react";
-import { motion, useReducedMotion } from "framer-motion";
 import { ContactlessIcon, EmvChip, formatValidThru } from "@/components/member/AtmCardPrimitives";
 import { MemberAvatarCoin, type MemberAvatarId } from "@/components/member/MemberAvatarCoin";
 import { cn } from "@/lib/cn";
@@ -39,9 +38,7 @@ export function GymMemberProfileCard({
   onAvatarClick,
   onActionClick,
 }: GymMemberProfileCardProps) {
-  const reduceMotion = useReducedMotion();
   const [directPass, setDirectPass] = useState(true);
-  const [isFlipped, setIsFlipped] = useState(false);
 
   const initials = profile.name
     .split(/\s+/)
@@ -52,12 +49,10 @@ export function GymMemberProfileCard({
 
   const cardTail = profile.membershipId.replace(/\D/g, "").slice(-4) || "0418";
   const validThru = formatValidThru(profile.endDate);
-  const flippable = Boolean(backContent);
-
-  const toggleFlip = () => {
-    if (!flippable) return;
-    setIsFlipped((prev) => !prev);
-  };
+  // No more card flip: when profile content is supplied it is shown as the one card.
+  const flippable = false;
+  const isFlipped = false;
+  const toggleFlip = () => {};
 
   const frontCard = (
     <div
@@ -218,46 +213,9 @@ export function GymMemberProfileCard({
 
   return (
     <div className="shrink-0 rounded-[28px] border border-black/[0.06] bg-white p-3.5 shadow-[0_14px_34px_-10px_rgba(15,23,42,0.08)] dark:border-white/10 dark:bg-[#16181d]">
-      {flippable ? (
-        <div className="w-full select-none" style={{ perspective: 1200 }}>
-          <motion.div
-            animate={{ rotateY: isFlipped ? 180 : 0 }}
-            transition={
-              reduceMotion
-                ? { duration: 0 }
-                : { type: "spring", stiffness: 260, damping: 24, mass: 0.88 }
-            }
-            style={{ transformStyle: "preserve-3d" }}
-            className="relative h-[212px] w-full"
-          >
-            {frontCard}
-
-            {/* ── BACKSIDE CARD (Image 1 Cartoon Profile Card) ── */}
-            <div
-              onClick={toggleFlip}
-              style={{
-                backfaceVisibility: "hidden",
-                WebkitBackfaceVisibility: "hidden",
-                transform: "rotateY(180deg)",
-                pointerEvents: isFlipped ? "auto" : "none",
-              }}
-              className="absolute inset-0 flex cursor-pointer flex-col justify-between overflow-hidden rounded-[22px] border-2 border-[#111317] bg-white p-3.5 text-[#111317] shadow-[0_14px_28px_-12px_rgba(15,23,42,0.22)] dark:border-white/20 dark:bg-[#12141a] dark:text-white"
-            >
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  toggleFlip();
-                }}
-                aria-label="Flip back to membership card"
-                className="absolute top-3 right-3 z-20 inline-flex items-center gap-1 rounded-full border border-black/10 bg-black/[0.04] px-2 py-0.5 text-[9.5px] font-bold text-black/65 transition active:scale-95 dark:border-white/15 dark:bg-white/10 dark:text-white/75"
-              >
-                <RotateCw className="h-2.5 w-2.5" />
-                Front
-              </button>
-              {backContent}
-            </div>
-          </motion.div>
+      {backContent ? (
+        <div className="relative flex h-[212px] w-full flex-col justify-between overflow-hidden rounded-[22px] border-2 border-[#111317] bg-white p-3.5 text-[#111317] shadow-[0_14px_28px_-12px_rgba(15,23,42,0.22)] dark:border-white/20 dark:bg-[#12141a] dark:text-white">
+          {backContent}
         </div>
       ) : (
         frontCard

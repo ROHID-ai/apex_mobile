@@ -712,9 +712,12 @@ export function ChangePasswordPage() {
 export function MembershipDetailsPage({
   profile,
   onToast,
+  onPlanChanged,
 }: {
   profile: MemberProfileData;
   onToast: (msg: string) => void;
+  /** Called after a successful payment so the whole app can switch to the purchased plan. */
+  onPlanChanged?: (plan: (typeof GYM_PLANS)[number]) => void;
 }) {
   const currentPlanIdx = Math.max(
     0,
@@ -808,39 +811,41 @@ export function MembershipDetailsPage({
 
   const cardThemes = [
     {
-      bg: "linear-gradient(135deg, #ffffff 0%, #eef2f6 100%)",
+      // Basic: matte black
+      bg: "radial-gradient(circle at 85% 0%, rgba(255,255,255,0.10), transparent 45%), linear-gradient(135deg, #202329 0%, #0b0c0f 62%, #050506 100%)",
       tierLabel: "Basic",
-      cardClass: "border-black/10 text-[#111317] shadow-[0_14px_30px_-10px_rgba(17,19,23,0.16)]",
-      selectedRing: "ring-1 ring-black/15",
-      currentBadgeClass: "bg-[#111317] text-[rgb(var(--apex-primary))]",
-      tierBadgeClass: "bg-[#111317]/[0.08] text-[#111317]",
-      flipBtnClass: "bg-[#111317]/[0.08] text-[#111317]",
-      mutedClass: "text-[#111317]/60",
-      accentTextClass: "text-[#3f6212]",
-      dividerClass: "border-[#111317]/10",
-      benefitsClass: "text-[#111317]/75",
-      ctaClass: "bg-[#111317] text-[rgb(var(--apex-primary))]",
-      chipClass: "border-[#111317]/15 bg-[#111317] text-[rgb(var(--apex-primary))]",
-      idPillClass: "border-[#111317]/15 bg-[#111317]/[0.06] text-[#111317]",
+      cardClass: "border-white/10 text-white shadow-[0_14px_30px_-10px_rgba(0,0,0,0.55)]",
+      selectedRing: "ring-1 ring-white/25",
+      currentBadgeClass: "bg-white text-[#111317]",
+      tierBadgeClass: "bg-white/12 text-white/85",
+      flipBtnClass: "bg-white/12 text-white",
+      mutedClass: "text-white/55",
+      accentTextClass: "text-white/85",
+      dividerClass: "border-white/12",
+      benefitsClass: "text-white/75",
+      ctaClass: "bg-white text-[#111317]",
+      chipClass: "border-white/20 bg-white text-[#111317]",
+      idPillClass: "border-white/15 bg-white/10 text-white",
     },
     {
-      bg: "linear-gradient(135deg, rgb(var(--apex-primary)) 0%, #94d815 100%)",
+      // Pro: silver / platinum
+      bg: "linear-gradient(135deg, #fbfcfd 0%, #dfe3ea 30%, #b3bac6 62%, #eef1f5 100%)",
       tierLabel: "Pro",
-      cardClass: "border-black/15 text-[#111317] shadow-[0_14px_30px_-10px_rgba(17,19,23,0.28)]",
-      selectedRing: "ring-1 ring-[#111317]/20",
-      currentBadgeClass: "bg-[#111317] text-[rgb(var(--apex-primary))]",
-      tierBadgeClass: "bg-black/10 text-[#111317]",
-      flipBtnClass: "bg-[#111317]/15 text-[#111317]",
-      mutedClass: "text-[#111317]/65",
-      accentTextClass: "text-[#111317]/85",
-      dividerClass: "border-[#111317]/15",
-      benefitsClass: "text-[#111317]/75",
-      ctaClass: "bg-[#111317] text-[rgb(var(--apex-primary))]",
-      chipClass: "border-[#111317]/20 bg-[#111317] text-[rgb(var(--apex-primary))]",
-      idPillClass: "border-[#111317]/20 bg-[#111317]/10 text-[#111317]",
+      cardClass: "border-white/60 text-[#10131a] shadow-[0_14px_30px_-10px_rgba(70,84,110,0.45),inset_0_1px_0_rgba(255,255,255,0.9)]",
+      selectedRing: "ring-1 ring-[#10131a]/20",
+      currentBadgeClass: "bg-[#10131a] text-[#e7ebf2]",
+      tierBadgeClass: "bg-[#10131a]/10 text-[#10131a]",
+      flipBtnClass: "bg-[#10131a]/12 text-[#10131a]",
+      mutedClass: "text-[#10131a]/60",
+      accentTextClass: "text-[#10131a]/85",
+      dividerClass: "border-[#10131a]/15",
+      benefitsClass: "text-[#10131a]/75",
+      ctaClass: "bg-[#10131a] text-[#e7ebf2]",
+      chipClass: "border-[#10131a]/20 bg-[#10131a] text-[#e7ebf2]",
+      idPillClass: "border-[#10131a]/20 bg-[#10131a]/10 text-[#10131a]",
     },
     {
-      bg: "linear-gradient(135deg, #FBE79C 0%, #E5B44B 52%, #C48A1E 100%)",
+      bg: "linear-gradient(135deg, #FFF1B8 0%, #F0CB63 26%, #C9962B 58%, #F6DC85 82%, #B98420 100%)",
       tierLabel: "Luxury VIP",
       cardClass: "border-[#8f6210]/30 text-[#181207] shadow-[0_14px_30px_-10px_rgba(154,107,19,0.42)]",
       selectedRing: "ring-1 ring-[#8f6210]/40",
@@ -912,6 +917,11 @@ export function MembershipDetailsPage({
           ? `Renewed ${paymentSuccess.plan.name} (${formatINR(paymentSuccess.plan.price)})`
           : `Switched to ${paymentSuccess.plan.name} (${formatINR(paymentSuccess.plan.price)})`
       );
+    }
+    if (paymentSuccess) {
+      const boughtIdx = GYM_PLANS.findIndex((p) => p.id === paymentSuccess.plan.id);
+      if (boughtIdx >= 0) setDeckOrder((prev) => [...prev.filter((i) => i !== boughtIdx), boughtIdx]);
+      onPlanChanged?.(paymentSuccess.plan);
     }
     setPaymentSuccess(null);
     setRenewOpen(false);

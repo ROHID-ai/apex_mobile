@@ -50,8 +50,10 @@
   width: 40px; height: 40px; padding: 0; border-radius: 50%;
   border: 1.5px solid #fff; background: #000;
 }
-.header :global(.app-account) > button:first-child > span:last-child {
-  right: -1px; bottom: -1px; width: 10px; height: 10px; background: #fff; border-color: #000;
+/* the avatar fills the ring; only the small green "in gym" dot (aria-hidden) is a 10px dot */
+.header :global(.app-account) > button:first-child > span:first-child { width: 100%; height: 100%; border: 0; box-shadow: none; }
+.header :global(.app-account) > button:first-child > span[aria-hidden="true"] {
+  right: -1px; bottom: -1px; width: 10px; height: 10px; border-color: #000;
 }
 .header :global(.app-account) > button:last-child {
   position: absolute; right: -10px; bottom: -5px; z-index: 2;
@@ -121,3 +123,136 @@
 .app :global(.iphone18-scroll) { background: #f3f5f8; }
 :global(html.dark) .app :global(.iphone18-scroll) { background: #0b0d10; }
 .app :global(.mm-tab-pill) { box-shadow: none; }
+
+
+/* ================= Membership tier looks (app bar + nav bar) =================
+   Basic   = lime green (default)     Pro = platinum     Premium = luxury gold
+   --t-metal: badge/pill gradient · --t-line: hairlines · --t-glow: soft halo · --t-ink: text on metal */
+.app { --t-metal: linear-gradient(135deg,#e4fb8a 0%,#c5f135 48%,#8fc41a 100%); --t-line: #c5f135; --t-glow: rgba(197,241,53,.3); --t-ink: #0b1204; --t-bar: #000; --t-solid: #c5f135; }
+.app[data-tier="pro"] { --t-metal: linear-gradient(135deg,#ffffff 0%,#e7ebf2 28%,#aeb9cc 62%,#eef2f8 100%); --t-line: #dfe5ef; --t-glow: rgba(190,205,235,.42); --t-ink: #0d121b; --t-bar: linear-gradient(180deg,#000 0%,#07090e 100%); --t-solid: #dfe5ef; }
+.app[data-tier="premium"] { --t-metal: linear-gradient(135deg,#fff1b8 0%,#e6c25a 30%,#b8872a 62%,#f3d577 100%); --t-line: #e0b84f; --t-glow: rgba(230,185,70,.5); --t-ink: #2a1c02; --t-bar: linear-gradient(180deg,#000 0%,#120c02 100%); --t-solid: #e0b84f; }
+
+/* App bar */
+.header :global(.app-bar-shell), :global(html.dark) .header :global(.app-bar-shell),
+.header :global(.app-bar-shell):global(.is-scrolled), :global(html.dark) .header :global(.app-bar-shell):global(.is-scrolled) {
+  background: var(--t-bar);
+  box-shadow: 0 14px 28px -18px rgba(0,0,0,.6), 0 10px 26px -20px var(--t-glow), inset 0 -1px 0 var(--t-line);
+}
+.header :global(.app-account) > button:first-child {
+  border-color: var(--t-line);
+  box-shadow: 0 0 0 2px #000, 0 0 0 3.5px var(--t-line), 0 0 18px var(--t-glow);
+}
+.app[data-tier="premium"] .header :global(.app-account) > button:first-child,
+.app[data-tier="pro"] .header :global(.app-account) > button:first-child { background: radial-gradient(circle at 50% 35%, #1b1c20, #000); }
+.header :global(.app-account) > button:first-child > span[aria-hidden="true"] { background: #22c55e; }
+.header :global(.app-account) > button:last-child {
+  background: var(--t-metal); color: var(--t-ink); box-shadow: 0 0 0 1px #000, 0 4px 12px -2px var(--t-glow);
+  height: 18px; padding: 0 7px; gap: 3px; right: -12px;
+}
+.header :global(.app-account) > button:last-child svg { width: 9px; height: 9px; color: var(--t-ink); fill: var(--t-ink); stroke: var(--t-ink); }
+.app[data-tier="pro"] .header :global(.app-account) > button:last-child svg,
+.app[data-tier="basic"] .header :global(.app-account) > button:last-child svg { fill: none; }
+.header :global(.app-bar-btn), :global(html.dark) .header :global(.app-bar-btn) { border-color: color-mix(in srgb, var(--t-line) 45%, transparent); }
+.header :global(.app-bar-btn):hover { border-color: var(--t-line); background: color-mix(in srgb, var(--t-line) 14%, transparent); }
+.header :global(.app-bar-btn.is-active), :global(html.dark) .header :global(.app-bar-btn.is-active) { background: var(--t-metal); border-color: var(--t-line); box-shadow: 0 0 16px var(--t-glow); }
+.header :global(.app-bar-btn.is-active) svg { color: var(--t-ink); }
+.header :global(.app-bar-badge) { background: var(--t-metal); color: var(--t-ink); }
+.app[data-tier="premium"] .header :global(.app-bar) span[class*="text-[13px]"] {
+  background: var(--t-metal); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+}
+
+/* Bottom nav */
+.app :global(.mm-bar), .app :global(.mm-scan), :global(html.dark) .app :global(.mm-bar), :global(html.dark) .app :global(.mm-scan) {
+  border-color: color-mix(in srgb, var(--t-line) 38%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--t-line) 22%, transparent), 0 0 22px -8px var(--t-glow);
+}
+.app[data-tier="premium"] :global(.mm-bar), .app[data-tier="premium"] :global(.mm-scan) { background: linear-gradient(180deg,#100b02,#070502); }
+.app[data-tier="pro"] :global(.mm-bar), .app[data-tier="pro"] :global(.mm-scan) { background: linear-gradient(180deg,#0d1017,#06080c); }
+.app :global(.mm-tab-pill) { background: var(--t-metal); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 6px 18px -6px var(--t-glow); }
+.app :global(.mm-tab.is-active) { color: var(--t-ink); }
+.app :global(.mm-scan) { color: var(--t-solid); }
+.app :global(.mm-scan-dot) { background: var(--t-solid); }
+
+/* Nav effects (live ring, pulses, tab burst) read --apex-primary: point them at the plan's metal colour. */
+.app { --t-rgb: 197 241 53; --t-on: 11 18 4; }
+.app[data-tier="pro"] { --t-rgb: 223 229 239; --t-on: 13 18 27; }
+.app[data-tier="premium"] { --t-rgb: 224 184 79; --t-on: 42 28 2; }
+.app :global(.mm-nav) { --apex-primary: var(--t-rgb); --apex-on-primary: var(--t-on); }
+
+/* ================= Tier colour effects (app bar) =================
+   Moving light on the bottom edge, colour wash inside the bar, deeper halo underneath, shimmering badge. */
+.app { --t-hi: #f3ffc2; --t-wash: rgba(197,241,53,.20); --t-wash2: rgba(143,196,26,.12); --t-halo: rgba(197,241,53,.38); }
+.app[data-tier="pro"] { --t-hi: #ffffff; --t-wash: rgba(205,220,255,.20); --t-wash2: rgba(150,170,215,.12); --t-halo: rgba(190,208,245,.42); }
+.app[data-tier="premium"] { --t-hi: #fff4c9; --t-wash: rgba(240,196,80,.24); --t-wash2: rgba(184,135,42,.16); --t-halo: rgba(235,190,70,.52); }
+
+@keyframes tierSweep { from { background-position: 220% 0; } to { background-position: -120% 0; } }
+@keyframes tierBreathe { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+
+.header :global(.app-bar-shell) {
+  position: relative;
+  box-shadow: 0 16px 34px -16px var(--t-halo), 0 8px 18px -14px rgba(0,0,0,.7), inset 0 -1px 0 color-mix(in srgb, var(--t-line) 55%, transparent);
+}
+/* colour wash: a lit corner on each side, like light from the metal ring */
+.header :global(.app-bar-shell)::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; border-radius: inherit;
+  background:
+    radial-gradient(120% 90% at 0% 100%, var(--t-wash) 0%, transparent 55%),
+    radial-gradient(90% 80% at 100% 100%, var(--t-wash2) 0%, transparent 60%);
+  animation: tierBreathe 5s ease-in-out infinite;
+}
+/* the moving light on the bottom edge */
+.header :global(.app-bar-shell)::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, var(--t-line) 20%, var(--t-hi) 36%, var(--t-line) 52%, transparent 70%) 0 0 / 220% 100%;
+  box-shadow: 0 0 14px 1px var(--t-glow);
+  animation: tierSweep 4.2s linear infinite;
+}
+.app[data-tier="premium"] .header :global(.app-bar-shell)::after { animation-duration: 3.4s; height: 2.5px; }
+
+/* shimmering plan badge + brighter avatar halo */
+.header :global(.app-account) > button:last-child {
+  background: linear-gradient(110deg, var(--t-line) 0%, var(--t-hi) 22%, var(--t-line) 44%, var(--t-line) 100%) 0 0 / 260% 100%;
+  animation: tierSweep 3.6s linear infinite;
+}
+.header :global(.app-account) > button:first-child {
+  box-shadow: 0 0 0 2px #000, 0 0 0 3.5px var(--t-line), 0 0 22px 2px var(--t-glow), 0 0 40px -4px var(--t-halo);
+}
+@media (prefers-reduced-motion: reduce) {
+  .header :global(.app-bar-shell)::before, .header :global(.app-bar-shell)::after, .header :global(.app-account) > button:last-child { animation: none; }
+}
+
+/* ---- Refinement: quieter, more premium. Thin lines, narrow highlight, soft glow. ---- */
+.app { --t-wash: rgba(197,241,53,.09); --t-wash2: rgba(143,196,26,.05); --t-halo: rgba(197,241,53,.20); }
+.app[data-tier="pro"] { --t-wash: rgba(205,220,255,.09); --t-wash2: rgba(150,170,215,.05); --t-halo: rgba(190,208,245,.22); }
+.app[data-tier="premium"] { --t-wash: rgba(240,196,80,.10); --t-wash2: rgba(184,135,42,.06); --t-halo: rgba(235,190,70,.26); }
+
+.header :global(.app-bar-shell), :global(html.dark) .header :global(.app-bar-shell),
+.header :global(.app-bar-shell):global(.is-scrolled), :global(html.dark) .header :global(.app-bar-shell):global(.is-scrolled) {
+  box-shadow: 0 14px 28px -20px var(--t-halo), 0 8px 18px -14px rgba(0,0,0,.65), inset 0 -1px 0 color-mix(in srgb, var(--t-line) 38%, transparent);
+}
+.header :global(.app-bar-shell)::before {
+  background:
+    radial-gradient(70% 60% at 0% 100%, var(--t-wash) 0%, transparent 70%),
+    radial-gradient(60% 55% at 100% 100%, var(--t-wash2) 0%, transparent 70%);
+  animation-duration: 7s;
+}
+/* hairline + one narrow, slow highlight gliding across it */
+.header :global(.app-bar-shell)::after {
+  height: 1px; box-shadow: 0 0 8px 0 var(--t-glow);
+  background: linear-gradient(90deg, transparent 0%, transparent 42%, var(--t-hi) 50%, transparent 58%, transparent 100%) 0 0 / 300% 100%;
+  animation: tierSweep 5.5s ease-in-out infinite;
+}
+.app[data-tier="premium"] .header :global(.app-bar-shell)::after { height: 1px; animation-duration: 5.5s; }
+
+/* badge: centred under the avatar (never past the screen edge), calm metallic sheen */
+.header :global(.app-account) > button:last-child {
+  right: auto; left: 50%; bottom: -8px; transform: translateX(-50%); white-space: nowrap;
+  height: 16px; padding: 0 7px; font-size: 8px; letter-spacing: .7px;
+  background: linear-gradient(110deg, var(--t-line) 0%, var(--t-line) 40%, var(--t-hi) 50%, var(--t-line) 60%, var(--t-line) 100%) 0 0 / 300% 100%;
+  box-shadow: 0 0 0 1px #000, 0 3px 8px -3px var(--t-glow);
+  animation: tierSweep 6s ease-in-out infinite;
+}
+.header :global(.app-account) > button:first-child {
+  box-shadow: 0 0 0 2px #000, 0 0 0 3px color-mix(in srgb, var(--t-line) 85%, transparent), 0 0 14px -2px var(--t-glow);
+}
+.header :global(.app-bar-btn.is-active), :global(html.dark) .header :global(.app-bar-btn.is-active) { box-shadow: 0 0 10px -2px var(--t-glow); }

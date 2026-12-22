@@ -7,11 +7,9 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
-  Fingerprint,
   Lock,
   EyeOff,
   Loader2,
-  ScanFace,
   User,
 } from "lucide-react";
 import {
@@ -38,12 +36,58 @@ interface ApexWelcomeGateProps {
 }
 
 const smoothEase = [0.22, 1, 0.36, 1] as const;
+const SLIDE_MS = 6000;
+// Each slide is a real photo plus a pre-rendered comic ("toon") version of it that is wiped in and out.
 const BG_PHOTOS = [
-  { src: "/member/bg/bodybuilder-studio.jpg", position: "50% 30%" },
-  { src: "/member/bg/bodybuilder-bw.jpg", position: "50% 18%" },
-  { src: "/member/welcome-hero.jpg", position: "50% 0%" },
+  { src: "/member/bg/bodybuilder-studio.jpg", toon: "/member/bg/bodybuilder-studio-toon.jpg", position: "50% 30%", pan: [-10, 8] },
+  { src: "/member/bg/bodybuilder-bw.jpg", toon: "/member/bg/bodybuilder-bw-toon.jpg", position: "50% 18%", pan: [8, -8] },
+  { src: "/member/welcome-hero.jpg", toon: "/member/bg/welcome-hero-toon.jpg", position: "50% 0%", pan: [-6, 10] },
 ];
-const RETURNING_KEY = "apex-returning-member";
+// Fades the photo into the page colour before the lower third, so the headline and button stay clean.
+const SLIDE_MASK = "linear-gradient(180deg, #000 0%, #000 62%, transparent 80%)";
+
+function HeroSlide({ photo, active, reduceMotion, toonOn }: { photo: (typeof BG_PHOTOS)[number]; active: boolean; reduceMotion: boolean; toonOn: boolean }) {
+  const toon = active && !reduceMotion && toonOn;
+  const loop = { duration: SLIDE_MS / 1000, ease: "easeInOut" as const, times: [0, 0.3, 0.68, 0.95] };
+  const img = "pointer-events-none absolute inset-0 h-full w-full object-cover";
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 transition-opacity duration-[1200ms] ease-in-out"
+      style={{ opacity: active ? 1 : 0, WebkitMaskImage: SLIDE_MASK, maskImage: SLIDE_MASK }}
+    >
+      {/* Slow cinematic push-in with a gentle sideways drift */}
+      <motion.div
+        className="absolute inset-0"
+        animate={active && !reduceMotion ? { scale: [1.04, 1.14], x: photo.pan, y: [0, -10] } : { scale: 1.04, x: 0, y: 0 }}
+        transition={active && !reduceMotion ? { duration: SLIDE_MS / 1000 + 1.5, ease: "linear" } : { duration: 0 }}
+      >
+        <img src={photo.src} alt="" className={img} style={{ objectPosition: photo.position }} />
+        {/* Comic version, revealed by a lime scan line */}
+        <motion.div
+          key={active ? "on" : "off"}
+          className="absolute inset-0"
+          initial={{ clipPath: "inset(0 100% 0 0)" }}
+          animate={toon ? { clipPath: ["inset(0 100% 0 0)", "inset(0 0% 0 0)", "inset(0 0% 0 0)", "inset(0 100% 0 0)"] } : { clipPath: "inset(0 100% 0 0)" }}
+          transition={toon ? loop : { duration: 0.3 }}
+        >
+          <img src={photo.toon} alt="" className={img} style={{ objectPosition: photo.position }} />
+        </motion.div>
+        {toon && (
+          <motion.span
+            key="scan"
+            className="absolute top-0 bottom-0 w-[2px]"
+            style={{ background: "linear-gradient(180deg, transparent, #c5f135 20%, #c5f135 80%, transparent)", boxShadow: "0 0 18px 3px rgba(197,241,53,0.7)" }}
+            initial={{ left: "0%", opacity: 0 }}
+            animate={{ left: ["0%", "100%", "100%", "0%"], opacity: [0, 1, 0, 1] }}
+            transition={loop}
+          />
+        )}
+      </motion.div>
+    </div>
+  );
+}
+export const RETURNING_KEY = "apex-returning-member";
 
 function AuthBrand() {
   return (
@@ -58,16 +102,14 @@ function AuthBrand() {
   );
 }
 
-/* Returning member sign-in */
+/* Sign in with member ID + PIN (no biometric unlock: a signed-in member never sees this screen again) */
 function LoginSheet({
   username,
-  savedId,
   onBack,
   onSignUp,
   onSuccess,
 }: {
   username: string;
-  savedId: string | null;
   onBack: () => void;
   onSignUp: () => void;
   onSuccess: (id: string) => void;
@@ -76,30 +118,16 @@ function LoginSheet({
   const [user, setUser] = useState(username);
   const [pin, setPin] = useState("2026");
   const [busy, setBusy] = useState(false);
-  const [scan, setScan] = useState<"idle" | "scanning" | "ok">("idle");
-  const [method, setMethod] = useState<"face" | "finger">("face");
-  // Returning member: no ID needed, just unlock (Face ID / fingerprint / PIN)
-  const [locked, setLocked] = useState(Boolean(savedId));
-  const [usePin, setUsePin] = useState(false);
-  const memberId = locked && savedId ? savedId : user.trim();
+  const memberId = user.trim();
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (busy || scan !== "idle" || !memberId || pin.length < 4) return;
+    if (busy || !memberId || pin.length < 4) return;
     setBusy(true);
     window.setTimeout(() => onSuccess(memberId), 520);
   };
 
-  const startScan = (m: "face" | "finger") => {
-    if (busy || scan !== "idle") return;
-    setMethod(m);
-    setScan("scanning");
-    window.setTimeout(() => setScan("ok"), 1500);
-    window.setTimeout(() => onSuccess(memberId || username), 2000);
-  };
-
-  const row =
-    "auth-input-row flex items-center gap-3 text-[#12163a]";
+  const row = "auth-input-row flex items-center gap-3 text-[#12163a]";
   const input =
     "min-w-0 flex-1 border-0 bg-transparent text-[13px] font-medium text-[#12163a] outline-none placeholder:text-[#12163a]/45";
 
@@ -111,133 +139,49 @@ function LoginSheet({
       transition={{ duration: 0.3, ease: smoothEase }}
       className={cn(styles.screen, styles.login, "auth-login absolute inset-0 z-10")}
     >
-      
-      <button
-        type="button"
-        onClick={onBack}
-        className="auth-back active:scale-95"
-      >
+      <button type="button" onClick={onBack} className="auth-back active:scale-95">
         <ChevronLeft className="h-3.5 w-3.5" strokeWidth={2.4} />
         Back
       </button>
 
       <AuthBrand />
       <form onSubmit={submit} className="auth-login-form relative z-10 flex flex-col items-center px-8">
-        <h1 className="m-0 text-[26px] font-extrabold tracking-tight text-[#12163a]">Welcome back</h1>
-        <p className="mt-2 mb-0 max-w-[200px] text-center text-[12.5px] leading-snug font-medium text-[#12163a]/80">
-          {locked ? "Unlock to continue." : "Sign in to keep moving forward."}
+        <span className={styles.eyebrow}><span /> YOUR NEXT CHAPTER</span>
+        <h1 className="m-0 text-[26px] font-extrabold tracking-tight text-[#12163a]">Sign in</h1>
+        <p className="mt-2 mb-0 max-w-[220px] text-center text-[12.5px] leading-snug font-medium text-[#12163a]/80">
+          Sign in to keep moving forward.
         </p>
 
         <div className="mt-9 flex w-full flex-col gap-5">
-          {locked ? (
-            <div className={row}>
-              <User className="h-4 w-4 shrink-0" />
-              <span className="flex-1 text-[15px] font-semibold text-white">{savedId}</span>
-            </div>
-          ) : (
           <label className={row}>
             <User className="h-4 w-4 shrink-0" />
             <input className={input} value={user} onChange={(e) => setUser(e.target.value)} placeholder="Username" autoComplete="username" aria-label="Username" />
           </label>
-          )}
-          {(!locked || usePin) && (
           <label className={row}>
             <Lock className="h-4 w-4 shrink-0" />
             <input className={input} type="password" inputMode="numeric" maxLength={4} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} placeholder="4-digit PIN" autoComplete="current-password" aria-label="Member PIN" />
           </label>
-          )}
         </div>
 
-        <button type="button" onClick={() => { setUser(""); setLocked(false); setUsePin(false); }} className="mt-5 border-0 bg-transparent p-0 text-[10.5px] font-semibold text-[#12163a]/70">
-          Not you? Switch account
-        </button>
-
-        {(!locked || usePin) && (
         <button
           type="submit"
           disabled={busy || !memberId || pin.length < 4}
-          className="auth-primary mt-4 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#0f1236] px-9 text-[13px] font-bold text-white shadow-[0_10px_22px_-8px_rgba(15,18,54,0.7)] transition active:scale-[0.97] disabled:opacity-70"
+          className="auth-primary mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#0f1236] px-9 text-[13px] font-bold text-white shadow-[0_10px_22px_-8px_rgba(15,18,54,0.7)] transition active:scale-[0.97] disabled:opacity-70"
         >
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-          {busy ? "Signing in…" : locked ? "Unlock" : "Sign in"}
+          {busy ? "Signing in…" : "Sign in"}
           {!busy && <ArrowRight className="h-4 w-4" strokeWidth={2.4} />}
         </button>
-        )}
 
-        {locked && (
-          <div className="auth-unlock">
-            <button type="button" onClick={() => startScan("face")}>
-              <ScanFace className="h-8 w-8" strokeWidth={1.6} />
-              <span>Face ID</span>
-            </button>
-            <button type="button" onClick={() => startScan("finger")}>
-              <Fingerprint className="h-8 w-8" strokeWidth={1.6} />
-              <span>Fingerprint</span>
-            </button>
-          </div>
-        )}
-        {locked && (
-          <button type="button" onClick={() => setUsePin((v) => !v)} className="auth-pinlink">
-            {usePin ? "Use Face ID or fingerprint" : "Use PIN instead"}
-          </button>
-        )}
-
-        {!locked && (
         <p className="mt-5 mb-0 text-[10.5px] font-medium text-[#12163a]/75">
           Don&apos;t have an account?{" "}
           <button type="button" onClick={onSignUp} className="border-0 bg-transparent p-0 text-[10.5px] font-extrabold text-[#12163a]">
             Sign up
           </button>
         </p>
-        )}
       </form>
 
-      {!locked && (
-      <button type="button" onClick={() => startScan("finger")} className="auth-biometric">
-        <Fingerprint className="h-6 w-6" strokeWidth={1.7} />
-        <span>Quick sign in with fingerprint</span>
-      </button>
-      )}
-      <p className="auth-footer">APEX MEMBER EXPERIENCE</p>
-
-      {/* Fingerprint scan screen */}
-      <AnimatePresence>
-        {scan !== "idle" && (
-          <motion.div
-            key="scan"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="absolute inset-0 z-30 flex flex-col items-center bg-[#16234a] text-white"
-          >
-            <h2 className="m-0 mt-24 text-[18px] font-bold">
-              {scan === "ok" ? "Verified" : method === "face" ? "Face ID" : "Scan Fingerprint"}
-            </h2>
-            <p className="mt-1.5 mb-0 text-[11px] text-white/65">
-              {scan === "ok" ? "Welcome back to APEX" : method === "face" ? "Look at the camera to continue" : "Scan fingerprint to continue"}
-            </p>
-            <div className="relative mt-24 grid h-[260px] w-[260px] place-items-center">
-              {[1, 0.78, 0.56].map((sc, i) => (
-                <motion.span
-                  key={i}
-                  aria-hidden="true"
-                  className="absolute inset-0 rounded-full border border-[#2fbf6b]/40"
-                  style={{ scale: sc }}
-                  animate={reduceMotion || scan === "ok" ? undefined : { opacity: [0.25, 0.9, 0.25] }}
-                  transition={{ duration: 1.6, repeat: Infinity, delay: i * 0.25 }}
-                />
-              ))}
-              <div className="relative grid h-[88px] w-[88px] place-items-center rounded-full bg-[#2fbf6b] shadow-[0_0_40px_rgba(47,191,107,0.55)]">
-                {scan === "ok" ? (
-                  <Check className="h-10 w-10" strokeWidth={3} />
-                ) : (
-                  method === "face" ? <ScanFace className="h-11 w-11" strokeWidth={1.6} /> : <Fingerprint className="h-11 w-11" strokeWidth={1.6} />
-                )}
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <p className="auth-footer"><span className={styles.footerLine} />APEX MEMBER EXPERIENCE<span className={styles.footerLine} /></p>
     </motion.div>
   );
 }
@@ -378,12 +322,11 @@ export default function ApexWelcomeGate({
   const reduceMotion = useReducedMotion();
   const [step, setStep] = useState<"hero" | "signin">("hero");
   const [mode, setMode] = useState<"signup" | "login">("login");
-  const [savedId, setSavedId] = useState<string | null>(null);
 
   const [bgIndex, setBgIndex] = useState(0);
   useEffect(() => {
     if (!open || reduceMotion) return;
-    const t = window.setInterval(() => setBgIndex((i) => (i + 1) % BG_PHOTOS.length), 6000);
+    const t = window.setInterval(() => setBgIndex((i) => (i + 1) % BG_PHOTOS.length), SLIDE_MS);
     return () => window.clearInterval(t);
   }, [open, reduceMotion]);
 
@@ -394,13 +337,8 @@ export default function ApexWelcomeGate({
 
   const openSignInPanel = () => {
     dragX.set(0);
-    try {
-      const stored = window.localStorage.getItem(RETURNING_KEY);
-      setSavedId(stored ? (stored === "1" ? membershipId : stored) : null);
-      setMode(stored ? "login" : "signup");
-    } catch {
-      setMode("login");
-    }
+    // Signed-out members are asked to sign in (with a link to create an account).
+    setMode("login");
     setStep("signin");
   };
 
@@ -454,15 +392,25 @@ export default function ApexWelcomeGate({
         >
           {/* Full-bleed gym photo slideshow (Unsplash License) */}
           {BG_PHOTOS.map((photo, i) => (
-            <img
-              key={photo.src}
-              src={photo.src}
-              alt=""
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-[1400ms] ease-in-out"
-              style={{ objectPosition: photo.position, opacity: i === bgIndex ? 1 : 0 }}
-            />
+            <HeroSlide key={photo.src} photo={photo} active={i === bgIndex} reduceMotion={!!reduceMotion} toonOn={step === "hero"} />
           ))}
+
+          {/* Story-style progress bars */}
+          {step === "hero" && (
+          <div aria-hidden="true" className="absolute inset-x-5 top-[62px] z-10 flex gap-1.5">
+            {BG_PHOTOS.map((photo, i) => (
+              <span key={photo.src} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/25">
+                <motion.span
+                  key={i === bgIndex ? `on-${bgIndex}` : `off-${i}`}
+                  className="block h-full origin-left rounded-full bg-white"
+                  initial={{ scaleX: i < bgIndex ? 1 : 0 }}
+                  animate={{ scaleX: i < bgIndex ? 1 : i === bgIndex && !reduceMotion ? 1 : 0 }}
+                  transition={i === bgIndex && !reduceMotion ? { duration: SLIDE_MS / 1000, ease: "linear" } : { duration: 0 }}
+                />
+              </span>
+            ))}
+          </div>
+          )}
 
           {/* Seamless Bottom Pitch-Black Readability Gradient */}
           <div
@@ -471,7 +419,7 @@ export default function ApexWelcomeGate({
             style={{
               background:
                 step === "signin"
-                  ? "linear-gradient(180deg, rgba(6,7,9,0.45) 0%, rgba(6,7,9,0.15) 22%, rgba(6,7,9,0.7) 44%, rgba(6,7,9,0.94) 60%, #060709 78%)"
+                  ? "linear-gradient(180deg, rgba(6,9,15,0.5) 0%, rgba(6,9,15,0.12) 20%, rgba(6,9,15,0.56) 40%, rgba(6,9,15,0.92) 65%, #06090f 90%)"
                   : "linear-gradient(180deg, rgba(6,7,9,0.42) 0%, rgba(6,7,9,0.08) 28%, rgba(6,7,9,0.52) 60%, rgba(6,7,9,0.96) 79%, #060709 100%)",
             }}
           />
@@ -579,7 +527,6 @@ export default function ApexWelcomeGate({
               <LoginSheet
                 key="login-sheet"
                 username={membershipId}
-                savedId={savedId}
                 onBack={() => setStep("hero")}
                 onSignUp={() => setMode("signup")}
                 onSuccess={finishAuthSuccess}

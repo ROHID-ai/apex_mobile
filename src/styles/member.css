@@ -1653,7 +1653,7 @@ html.dark .ms-glyph.is-soft-lime {
 /* Accent Theme Dots */
 .ms-accent-path {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   width: 100%;
   padding: 0.35rem 0.1rem 0.1rem;
 }

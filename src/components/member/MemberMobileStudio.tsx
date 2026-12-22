@@ -16,6 +16,8 @@ import {
   ChevronLeft,
   CreditCard,
   Crown,
+  Gem,
+  Medal,
   Dumbbell,
   Home,
   Lock,
@@ -38,7 +40,7 @@ import MemberAttendance from "@/components/member/MemberAttendance";
 import MemberSettings from "@/components/member/MemberSettings";
 import CartoonMemberBoard from "@/components/member/CartoonMemberBoard";
 import ApexLaunchSplash from "@/components/member/ApexLaunchSplash";
-import ApexWelcomeGate from "@/components/member/ApexWelcomeGate";
+import ApexWelcomeGate, { RETURNING_KEY } from "@/components/member/ApexWelcomeGate";
 import {
   AvatarPickerModal,
   MEMBER_AVATARS,
@@ -181,6 +183,87 @@ const subscribeHydration = () => () => {};
 const getClientHydrated = () => true;
 const getServerHydrated = () => false;
 
+const TIER_FX = {
+  basic: { label: "Basic", sub: "Green Member", icon: Medal, bg: "radial-gradient(circle at 50% 40%, #1d2a08, #050702 70%)", metal: "linear-gradient(135deg,#e4fb8a,#c5f135,#8fc41a)", ink: "#0b1204", glow: "rgba(197,241,53,0.6)" },
+  pro: { label: "Pro", sub: "Platinum Member", icon: Gem, bg: "radial-gradient(circle at 50% 40%, #2a3140, #05070b 70%)", metal: "linear-gradient(135deg,#ffffff,#dfe5ef,#aeb9cc,#eef2f8)", ink: "#0d121b", glow: "rgba(190,205,235,0.6)" },
+  premium: { label: "Premium", sub: "Luxury Gold Member", icon: Crown, bg: "radial-gradient(circle at 50% 40%, #3a2a08, #080500 70%)", metal: "linear-gradient(135deg,#fff1b8,#e6c25a,#b8872a,#f3d577)", ink: "#2a1c02", glow: "rgba(230,185,70,0.7)" },
+} as const;
+
+function TierTransform({ tier, reduceMotion }: { tier: "basic" | "pro" | "premium"; reduceMotion: boolean }) {
+  const fx = TIER_FX[tier];
+  const Icon = fx.icon;
+  return (
+    <motion.div
+      role="status"
+      aria-label={`Plan changed to ${fx.label}`}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, scale: 1.06, filter: "blur(10px)" }}
+      transition={{ duration: 0.45 }}
+      className="pointer-events-none absolute inset-0 z-[96] flex flex-col items-center justify-center text-white"
+      style={{ background: fx.bg }}
+    >
+      {!reduceMotion && (
+        <>
+          {[0, 0.25, 0.5].map((d) => (
+            <motion.span
+              key={d}
+              aria-hidden="true"
+              className="absolute h-44 w-44 rounded-full border-2"
+              style={{ borderColor: fx.glow }}
+              initial={{ scale: 0.4, opacity: 0.9 }}
+              animate={{ scale: 3.2, opacity: 0 }}
+              transition={{ duration: 1.5, delay: 0.25 + d, ease: "easeOut" }}
+            />
+          ))}
+          <motion.span
+            aria-hidden="true"
+            className="absolute inset-y-0 w-1/3 -skew-x-12"
+            style={{ background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent)" }}
+            initial={{ x: "-160%" }}
+            animate={{ x: "420%" }}
+            transition={{ duration: 1.1, delay: 0.5, ease: "easeInOut" }}
+          />
+        </>
+      )}
+      <motion.div
+        initial={reduceMotion ? false : { scale: 0.2, rotate: -30, opacity: 0 }}
+        animate={{ scale: 1, rotate: 0, opacity: 1 }}
+        transition={{ type: "spring", stiffness: 230, damping: 15, delay: 0.2 }}
+        className="grid h-28 w-28 place-items-center rounded-full"
+        style={{ background: fx.metal, color: fx.ink, boxShadow: `0 0 60px ${fx.glow}, inset 0 2px 0 rgba(255,255,255,0.6)` }}
+      >
+        <Icon className="h-12 w-12" strokeWidth={1.8} />
+      </motion.div>
+      <motion.p
+        initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.55, duration: 0.5 }}
+        className="m-0 mt-6 text-[11px] font-bold tracking-[0.3em] text-white/60 uppercase"
+      >
+        Plan upgraded
+      </motion.p>
+      <motion.h2
+        initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.7, duration: 0.5 }}
+        className="m-0 mt-1.5 text-[30px] font-black tracking-tight"
+        style={{ background: fx.metal, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", WebkitTextFillColor: "transparent" }}
+      >
+        {fx.label}
+      </motion.h2>
+      <motion.p
+        initial={reduceMotion ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.95 }}
+        className="m-0 mt-1 text-[12px] font-medium text-white/65"
+      >
+        {fx.sub}
+      </motion.p>
+    </motion.div>
+  );
+}
+
 export default function MemberMobileStudio() {
   const isHydrated = useSyncExternalStore(
     subscribeHydration,
@@ -208,6 +291,32 @@ function MemberMobileStudioInner() {
   const [currentPage, setCurrentPage] = useState<MemberPageId>("dashboard");
   const [prevPage, setPrevPage] = useState<MemberPageId>("dashboard");
   const [profile, setProfile] = useState<MemberProfileData>(INITIAL_MEMBER_PROFILE);
+  // Shown for a moment after a paid plan change while the whole app re-themes to the new tier.
+  const [tierUpgrade, setTierUpgrade] = useState<{ tier: "basic" | "pro" | "premium"; key: number } | null>(null);
+  const handlePlanChanged = (plan: { id: string; name: string; durationMonths: number }) => {
+    const tier = (plan.id === "premium" || plan.id === "pro" ? plan.id : "basic") as "basic" | "pro" | "premium";
+    const start = new Date();
+    const end = new Date(start);
+    end.setMonth(end.getMonth() + plan.durationMonths);
+    const iso = (d: Date) => d.toISOString().slice(0, 10);
+    setProfile((prev) => ({
+      ...prev,
+      plan: plan.name,
+      planTier: tier,
+      status: "Active",
+      startDate: iso(start),
+      endDate: iso(end),
+      daysRemaining: Math.round((end.getTime() - start.getTime()) / 86_400_000),
+      paymentStatus: "paid",
+      paymentNote: "All dues settled",
+    }));
+    if (tier !== profile.planTier) setTierUpgrade({ tier, key: Date.now() });
+  };
+  useEffect(() => {
+    if (!tierUpgrade) return;
+    const id = window.setTimeout(() => setTierUpgrade(null), 2600);
+    return () => window.clearTimeout(id);
+  }, [tierUpgrade]);
   const [attendance, setAttendance] = useState<AttendanceRecord[]>(INITIAL_ATTENDANCE);
   const [notifications, setNotifications] = useState<MemberNotification[]>(INITIAL_NOTIFICATIONS);
   const [chatThreads, setChatThreads] = useState<ChatThread[]>(() => [
@@ -232,7 +341,7 @@ function MemberMobileStudioInner() {
   const [isLoadingView, setIsLoadingView] = useState(false);
   const [splashMode, setSplashMode] = useState<"launch" | "login" | null>("launch");
   const [showWelcomeGate, setShowWelcomeGate] = useState(true);
-  const [avatarId, setAvatarId] = useState<MemberAvatarId>("lime-coin");
+  const [avatarId, setAvatarId] = useState<MemberAvatarId>("m-aesthetic");
   const [customPhotoUrl, setCustomPhotoUrl] = useState<string | null>(null);
   const [isAvatarPickerOpen, setIsAvatarPickerOpen] = useState(false);
 
@@ -279,7 +388,23 @@ function MemberMobileStudioInner() {
     }
   }, [profile.name]);
 
+  // Signed-in members go straight into the app (no welcome / unlock page). Logging out brings the sign-in back.
+  useEffect(() => {
+    try {
+      // Read after hydration (storage doesn't exist on the server), so this has to happen in an effect.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (window.localStorage.getItem(RETURNING_KEY)) setShowWelcomeGate(false);
+    } catch {
+      /* storage unavailable: keep the sign-in gate */
+    }
+  }, []);
+
   const handleReloginDemo = () => {
+    try {
+      window.localStorage.removeItem(RETURNING_KEY);
+    } catch {
+      /* ignore */
+    }
     setShowWelcomeGate(true);
   };
 
@@ -955,6 +1080,7 @@ function MemberMobileStudioInner() {
                 : { scale: 1, opacity: 1 }
             }
             transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+            data-tier={profile.planTier}
             className={cn(studioStyles.app, "member-app relative flex min-h-0 flex-1 flex-col overflow-hidden")}
           >
             <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -1149,12 +1275,14 @@ function MemberMobileStudioInner() {
                             aria-label="Open settings"
                             className="inline-flex items-center gap-1 border-0 bg-transparent p-0 text-[11.5px] font-bold tracking-tight text-white"
                           >
-                            {profile.plan.split(" ")[0]}
-                            <Crown
-                              className="h-3 w-3 text-[#f59e0b]"
-                              fill="#f59e0b"
-                              strokeWidth={1.8}
-                            />
+                            {profile.planTier === "premium" ? "Premium" : profile.planTier === "pro" ? "Pro" : "Basic"}
+                            {profile.planTier === "premium" ? (
+                              <Crown strokeWidth={1.8} />
+                            ) : profile.planTier === "pro" ? (
+                              <Gem strokeWidth={1.8} />
+                            ) : (
+                              <Medal strokeWidth={1.8} />
+                            )}
                           </motion.button>
                         </div>
                       )}
@@ -1490,6 +1618,7 @@ function MemberMobileStudioInner() {
                   <MembershipDetailsPage
                     profile={profile}
                     onToast={showToast}
+                    onPlanChanged={handlePlanChanged}
                   />
                 )}
 
@@ -1541,6 +1670,13 @@ function MemberMobileStudioInner() {
               </div>
             </div>
             </div>
+
+            {/* Plan transformation: metal flash + new tier badge after a paid plan change */}
+            <AnimatePresence>
+              {tierUpgrade && (
+                <TierTransform key={tierUpgrade.key} tier={tierUpgrade.tier} reduceMotion={!!reduceMotion} />
+              )}
+            </AnimatePresence>
 
             {/* Floating Liquid Glass Bottom Nav */}
             <MemberMobileBottomNav
